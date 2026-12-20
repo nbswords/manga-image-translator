@@ -40,6 +40,16 @@ def test_format_earlier_pages_keeps_newest_lines_within_budget():
     assert lines[-1].startswith('2-14') and not lines[0].startswith('0-0')
 
 
+def test_format_earlier_pages_skips_a_line_too_long_for_the_budget():
+    text = format_earlier_pages([{'あ': 'A'}, {'長' * EARLIER_PAGES_MAX_CHARS: 'B'}])
+    assert text.splitlines()[1:] == ['あ => A']
+
+
+def test_format_earlier_pages_tells_the_model_the_current_page_takes_priority():
+    header = format_earlier_pages([{'あ': 'A'}]).splitlines()[0]
+    assert 'may contain mistakes' in header and 'current Japanese takes priority' in header
+
+
 def test_format_earlier_pages_is_empty_without_lines():
     assert format_earlier_pages([]) == ''
 

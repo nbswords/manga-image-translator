@@ -34,7 +34,7 @@ inconsistent. Give it the previous few pages of the same gallery as reference.
 
 - **Turn it on from the server.** The web server accepts `--context-size N` and passes it to the
   translator process, like `--models-ttl`. The launch script `comicread-server.local.bat` starts
-  with `--context-size 3`.
+  with `--context-size 1`: in a blind comparison one earlier page helped about as much as three.
 - **Context reaches the translators that ask for it.** A translator that wants earlier pages as
   source/translation pairs says so by having `set_earlier_pages(text)`; today only `custom_openai`
   does. `_dispatch_with_context` gives the pairs to every such translator in the chain for that one
@@ -45,8 +45,11 @@ inconsistent. Give it the previous few pages of the same gallery as reference.
   translator chain.
 - **What the context says.** Each earlier line appears as `source => translation`, after one
   header line, with any `<|n|>` line markers removed so they cannot shift the numbering of the
-  page's own lines. The earlier pages are the last N pages that had text. The whole block, header
-  included, is capped at 1,200 characters, keeping the newest lines: Ollama runs Gemma with a 4,096-token window by
+  page's own lines. The header calls the translations earlier machine output that may contain
+  mistakes, and says the current Japanese takes priority, so an early mistranslation is not
+  copied forward. The earlier pages are the last N pages that had text. The whole block, header
+  included, is capped at 1,200 characters, keeping the newest lines; a line too long to fit on its
+  own is skipped, so it cannot push out every other line: Ollama runs Gemma with a 4,096-token window by
   default (measured: `ollama ps` shows `context_length 4096` for `gemma4:e4b`), and the prompt
   template (about 430 tokens), the page's own lines and the reply need the rest.
 - **One gallery at a time.** The gallery is the request's Referer without its `#fragment`. For a

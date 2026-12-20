@@ -8,8 +8,9 @@ from typing import Dict, List
 
 Page = Dict[str, str]
 
-PAIRS_HEADER = ('Earlier pages of this comic, for reference only (source => translation). '
-                'Keep names and wording consistent with them; do not translate these lines again.')
+PAIRS_HEADER = ('Earlier pages of this comic, for reference only (source => earlier machine translation). '
+                'Use them to keep names and terms consistent where they are right; they may contain mistakes, '
+                'and the current Japanese takes priority. Do not translate these lines again.')
 
 # Ollama runs Gemma with a 4096-token window by default; the prompt template, the page's own lines
 # and the reply need the rest. Japanese and Chinese run at roughly one token per character.
@@ -48,9 +49,11 @@ def without_line_markers(text: str) -> str:
 
 
 def newest_within_budget(lines: List[str], max_chars: int) -> List[str]:
-    """The newest lines whose text, each with its preceding newline, fits in max_chars."""
+    """The newest lines whose text, each with its preceding newline, fits in max_chars; a line too long on its own is skipped."""
     kept, used = [], 0
     for line in reversed(lines):
+        if len(line) + 1 > max_chars:
+            continue
         if used + len(line) + 1 > max_chars:
             break
         kept.append(line)
