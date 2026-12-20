@@ -12,6 +12,7 @@ import time
 from typing import List
 from .common import CommonTranslator, VALID_LANGUAGES
 from omegaconf import OmegaConf
+from .byte_tokens import decode_byte_tokens
 from .keys import (CUSTOM_OPENAI_API_KEY, CUSTOM_OPENAI_API_BASE, CUSTOM_OPENAI_MODEL, CUSTOM_OPENAI_MODEL_CONF,
                    CUSTOM_OPENAI_REASONING_EFFORT, CUSTOM_OPENAI_GPT_CONFIG)
 
@@ -250,4 +251,4 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
         self.token_count += response.usage.total_tokens
         self.token_count_last = response.usage.total_tokens
 
-        return response.choices[0].message.content
+        return decode_byte_tokens(response.choices[0].message.content)

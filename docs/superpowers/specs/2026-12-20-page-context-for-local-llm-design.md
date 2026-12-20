@@ -68,6 +68,9 @@ inconsistent. Give it the previous few pages of the same gallery as reference.
   pages about 7 times slower in total without clearly better translations. `CUSTOM_OPENAI_GPT_CONFIG`
   names a prompt config for requests that bring none, since ComicRead sends no `gpt_config`; a
   request's own `gpt_config` still wins.
+- **Rare characters arrive whole.** Gemma in Ollama prints a character it rarely uses as its UTF-8
+  bytes (`<0xE6><0x93><0xBC>` for 擼). `custom_openai` turns each such run back into its characters,
+  and leaves a run that does not spell whole characters as it is.
 - **Internal calls are authenticated.** Every call from the web server to its translator process
   sends the nonce the process was started with, as `X-Nonce`.
 
