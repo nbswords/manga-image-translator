@@ -1,5 +1,5 @@
 from asyncio import Event, Lock
-from typing import List
+from typing import Dict, List, Optional
 
 from PIL import Image
 from pydantic import BaseModel
@@ -11,25 +11,34 @@ class ExecutorInstance(BaseModel):
     ip: str
     port: int
     busy: bool = False
+    nonce: Optional[str] = None
 
     def free_executor(self):
         self.busy = False
 
+    def auth_headers(self) -> Dict[str, str]:
+        # The executor rejects internal calls whose X-Nonce differs from the nonce it was started with.
+        return {"X-Nonce": self.nonce} if self.nonce else {}
+
     async def sent(self, image: Image, config: Config):
-        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate", image, config)
+        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate", image, config,
+                                headers=self.auth_headers())
 
     async def sent_stream(self, image: Image, config: Config, sender: NotifyType):
-        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate", image, config, sender)
+        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate", image, config, sender,
+                                headers=self.auth_headers())
 
     async def sent_batch(self, images: List[Image.Image], config: Config, batch_size: int):
         """发送批量翻译请求"""
         return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate_batch", 
-                               {"images": images, "config": config, "batch_size": batch_size})
+                               {"images": images, "config": config, "batch_size": batch_size},
+                               headers=self.auth_headers())
 
     async def sent_batch_stream(self, images: List[Image.Image], config: Config, batch_size: int, sender: NotifyType):
         """发送批量翻译流式请求"""
         await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate_batch",
-                               {"images": images, "config": config, "batch_size": batch_size}, config, sender)
+                               {"images": images, "config": config, "batch_size": batch_size}, config, sender,
+                               headers=self.auth_headers())
 
 class Executors:
     def __init__(self):
