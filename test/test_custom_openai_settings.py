@@ -48,3 +48,13 @@ async def test_prompt_config_in_the_request_wins_over_the_default(make_custom_op
     translator, requests = make_custom_openai(['<|1|>你好'], default_gpt_config=default)
     body = await first_request(translator, requests, TranslatorConfig(gpt_config=own))
     assert body['messages'][0]['content'].startswith('REQUEST OWN')
+
+
+@pytest.mark.asyncio
+async def test_doujin_example_config_gives_a_traditional_chinese_prompt(make_custom_openai):
+    translator, requests = make_custom_openai(['<|1|>你好'], default_gpt_config='examples/gpt_config-doujin-cht.yaml')
+    translator.parse_args(TranslatorConfig())
+    await translator.translate('JPN', 'CHT', ['こんにちは'])
+    body = json.loads(requests[0].content)
+    assert 'Chinese (Traditional)' in body['messages'][0]['content'] and body['temperature'] == 0.1
+    assert any('攝影師' in message['content'] for message in body['messages'][1:-1])
