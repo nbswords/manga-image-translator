@@ -2,10 +2,7 @@
 
 import json
 
-import httpx
-import openai
 import pytest
-import pytest_asyncio
 
 import manga_translator.manga_translator as manga_translator_module
 from manga_translator.config import Config
@@ -45,36 +42,6 @@ def test_format_earlier_pages_keeps_newest_lines_within_budget():
 
 def test_format_earlier_pages_is_empty_without_lines():
     assert format_earlier_pages([]) == ''
-
-
-@pytest_asyncio.fixture
-async def make_custom_openai():
-    clients = []
-
-    def make(replies):
-        requests = []
-        remaining = iter(replies)
-
-        def respond(request):
-            requests.append(request)
-            return httpx.Response(200, json={
-                'id': 'test-completion', 'object': 'chat.completion', 'created': 0, 'model': 'gemma4:e4b',
-                'choices': [{'index': 0, 'finish_reason': 'stop',
-                             'message': {'role': 'assistant', 'content': next(remaining)}}],
-                'usage': {'prompt_tokens': 5, 'completion_tokens': 7, 'total_tokens': 12},
-            })
-
-        translator = CustomOpenAiTranslator()
-        translator.client = openai.AsyncOpenAI(
-            api_key='ollama', base_url='http://ollama.invalid/v1',
-            http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),
-        )
-        clients.append(translator.client)
-        return translator, requests
-
-    yield make
-    for client in clients:
-        await client.close()
 
 
 @pytest.mark.asyncio
