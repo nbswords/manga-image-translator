@@ -33,7 +33,7 @@ def count(request):
 async def make_custom_openai():
     clients = []
 
-    def make(replies):
+    def make(replies, **settings):
         requests = []
         remaining = iter(replies)
 
@@ -46,7 +46,7 @@ async def make_custom_openai():
                 'usage': {'prompt_tokens': 5, 'completion_tokens': 7, 'total_tokens': 12},
             })
 
-        translator = CustomOpenAiTranslator()
+        translator = CustomOpenAiTranslator(**settings)
         translator.client = openai.AsyncOpenAI(
             api_key='ollama', base_url='http://ollama.invalid/v1',
             http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),

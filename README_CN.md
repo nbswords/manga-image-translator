@@ -1205,6 +1205,8 @@ SAKURA_DICT_PATH=PATH_TO_YOUR_FILE
 | `CUSTOM_OPENAI_API_BASE`       | 自定义 OpenAI API 基础地址      | `http://localhost:11434/v1`          | 使用 OLLAMA_HOST 环境变量更改绑定 IP 和端口                                                           |  
 | `CUSTOM_OPENAI_MODEL`         | 自定义 OpenAI 兼容模型名称                                               | `''`                                 | 例如：`qwen2.5:7b`，使用前确保已拉取并运行                                                            |  
 | `CUSTOM_OPENAI_MODEL_CONF`    | 自定义 OpenAI 兼容模型配置                                               | `''`                                 | 例如：`qwen2`                                                                                        |
+| `CUSTOM_OPENAI_REASONING_EFFORT` | 每次自定义 OpenAI 请求附带的推理强度                                | `''`                                 | 例如：`none` 可在 Ollama 中关闭 Gemma 4 等模型的思考；留空则不发送                                       |  
+| `CUSTOM_OPENAI_GPT_CONFIG`    | 请求未自带 `gpt_config` 时使用的提示词配置                               | `''`                                 | 例如：`examples/gpt_config-example.yaml`                                                              |
 
 
 **使用说明：**

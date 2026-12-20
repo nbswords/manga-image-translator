@@ -1218,6 +1218,8 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `CUSTOM_OPENAI_API_BASE`               | Custom OpenAI API Base URL                                | `http://localhost:11434/v1`        | Use OLLAMA_HOST environment variable to change bind IP and port                                            |
 | `CUSTOM_OPENAI_MODEL`                  | Custom OpenAI compatible model name                                               | `''`                               | Example: `qwen2.5:7b`, ensure you pull and run it before usage                                             |
 | `CUSTOM_OPENAI_MODEL_CONF`             | Custom OpenAI compatible model configuration                                              | `''`                               | Example: `qwen2`                                                                                          |
+| `CUSTOM_OPENAI_REASONING_EFFORT`       | Reasoning effort sent with every custom OpenAI request                                    | `''`                               | Example: `none` turns off thinking for models such as Gemma 4 in Ollama; empty sends nothing              |
+| `CUSTOM_OPENAI_GPT_CONFIG`             | Prompt config used when a request brings no `gpt_config` of its own                       | `''`                               | Example: `examples/gpt_config-example.yaml`                                                               |
 
 **Instructions for use:**
 

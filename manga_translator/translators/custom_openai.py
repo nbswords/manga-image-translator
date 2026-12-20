@@ -11,7 +11,9 @@ import asyncio
 import time
 from typing import List
 from .common import CommonTranslator, VALID_LANGUAGES
-from .keys import CUSTOM_OPENAI_API_KEY, CUSTOM_OPENAI_API_BASE, CUSTOM_OPENAI_MODEL, CUSTOM_OPENAI_MODEL_CONF
+from omegaconf import OmegaConf
+from .keys import (CUSTOM_OPENAI_API_KEY, CUSTOM_OPENAI_API_BASE, CUSTOM_OPENAI_MODEL, CUSTOM_OPENAI_MODEL_CONF,
+                   CUSTOM_OPENAI_REASONING_EFFORT, CUSTOM_OPENAI_GPT_CONFIG)
 
 
 class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
@@ -31,7 +33,8 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
     # 是否包含模板，用于决定是否使用预设的提示模板
     _INCLUDE_TEMPLATE = False
 
-    def __init__(self, model=None, api_base=None, api_key=None, check_openai_key=False):
+    def __init__(self, model=None, api_base=None, api_key=None, check_openai_key=False,
+                 reasoning_effort=CUSTOM_OPENAI_REASONING_EFFORT, default_gpt_config=CUSTOM_OPENAI_GPT_CONFIG):
         # If the user has specified a nested key to use for the model, append the key
         #   Otherwise: Use the `ollama` defaults.
         _CONFIG_KEY='ollama'
@@ -46,13 +49,22 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
         self.token_count = 0
         self.token_count_last = 0
         self.earlier_pages = ''
+        self.reasoning_effort = reasoning_effort
+        self.default_gpt_config = default_gpt_config
+        self._loaded_default_gpt_config = None
 
     def set_earlier_pages(self, text: str):
         """Reference text from earlier pages of the same comic, sent with each request until replaced."""
         self.earlier_pages = text
 
     def parse_args(self, args: TranslatorConfig):
-        self.config = args.chatgpt_config
+        self.config = args.chatgpt_config or self._server_default_gpt_config()
+
+    def _server_default_gpt_config(self):
+        """The prompt config named by the server's settings, for requests that bring none of their own."""
+        if self.default_gpt_config and self._loaded_default_gpt_config is None:
+            self._loaded_default_gpt_config = OmegaConf.load(self.default_gpt_config)
+        return self._loaded_default_gpt_config
 
 
     def extract_capture_groups(self, text, regex=r"(.*)"):
@@ -227,6 +239,7 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
             max_tokens=self._MAX_TOKENS // 2,
             temperature=self.temperature,
             top_p=self.top_p,
+            extra_body={'reasoning_effort': self.reasoning_effort} if self.reasoning_effort else None,
         )
 
         self.logger.debug('\n-- GPT Response (raw) --')

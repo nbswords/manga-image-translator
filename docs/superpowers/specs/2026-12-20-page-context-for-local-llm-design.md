@@ -63,6 +63,11 @@ inconsistent. Give it the previous few pages of the same gallery as reference.
     gallery: each one clears the memory.
   - A batch request clears the memory and forgets the gallery before it runs; if that clear
     fails, the batch fails.
+- **Server-wide settings for `custom_openai`.** `CUSTOM_OPENAI_REASONING_EFFORT` is sent with every
+  request as `reasoning_effort` when set; `none` turns off Gemma 4's thinking in Ollama, which made
+  pages about 7 times slower in total without clearly better translations. `CUSTOM_OPENAI_GPT_CONFIG`
+  names a prompt config for requests that bring none, since ComicRead sends no `gpt_config`; a
+  request's own `gpt_config` still wins.
 - **Internal calls are authenticated.** Every call from the web server to its translator process
   sends the nonce the process was started with, as `X-Nonce`.
 
@@ -73,7 +78,7 @@ inconsistent. Give it the previous few pages of the same gallery as reference.
 
 ## Non-goals
 
-- Seeing later pages, glossaries or character lists, or changes to ComicRead.
+- Seeing later pages, per-gallery glossaries or character lists, or changes to ComicRead.
 - Changing how the `chatgpt` translators build or use context.
 
 ## Anti-goals
