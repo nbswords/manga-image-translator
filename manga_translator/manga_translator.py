@@ -9,6 +9,7 @@ import torch
 import logging
 import sys
 import traceback
+from contextlib import contextmanager
 import numpy as np
 from PIL import Image
 from typing import Optional, Any, List
@@ -35,9 +36,11 @@ from .mask_refinement import dispatch as dispatch_mask_refinement
 from .inpainting import clean_balloon_residue, dispatch as dispatch_inpainting, prepare as prepare_inpainting, unload as unload_inpainting
 from .translators import (
     dispatch as dispatch_translation,
+    get_translator,
     prepare as prepare_translation,
     unload as unload_translation,
 )
+from .page_context import format_earlier_pages, recent_pages
 from .translators.common import ISO_639_1_TO_VALID_LANGUAGES
 from .colorization import dispatch as dispatch_colorization, prepare as prepare_colorization, unload as unload_colorization
 from .rendering import dispatch as dispatch_rendering, dispatch_eng_render, dispatch_eng_render_pillow
@@ -995,66 +998,74 @@ class MangaTranslator:
         context_type = "original text" if use_original_text else "translation results"
         return f"Here are the previous {context_type} for reference:\n" + "\n".join(numbered)
 
-    async def _dispatch_with_context(self, config: Config, texts: list[str], ctx: Context):
-        # 计算实际要使用的上下文页数和跳过的空页数
-        # Calculate the actual number of context pages to use and empty pages to skip
-        done_pages = self.all_page_translations
-        if self.context_size > 0 and done_pages:
-            pages_expected = min(self.context_size, len(done_pages))
-            non_empty_pages = [
-                page for page in done_pages
-                if any(sent.strip() for sent in page.values())
-            ]
-            pages_used = min(self.context_size, len(non_empty_pages))
-            skipped = pages_expected - pages_used
-        else:
-            pages_used = skipped = 0
+    def clear_page_context(self) -> None:
+        """Forgets earlier pages, so the next page starts a new comic."""
+        self.all_page_translations = []
+        self._original_page_texts = []
 
+    @contextmanager
+    def _earlier_pages_given_to(self, chain):
+        """Gives earlier pages to the chain's translators that take them, for one dispatch only:
+        translators are cached, so context left behind would reach whatever they translate next."""
+        takers = [translator for translator in map(get_translator, chain.translators)
+                  if hasattr(translator, 'set_earlier_pages')]
+        pages = recent_pages(self.all_page_translations, self.context_size)
+        for translator in takers:
+            translator.set_earlier_pages(format_earlier_pages(pages))
+        if takers and pages:
+            logger.info(f"Carrying {len(pages)} pages of context as source/translation pairs")
+        try:
+            yield
+        finally:
+            for translator in takers:
+                translator.set_earlier_pages('')
+
+    async def _dispatch_with_context(self, config: Config, texts: list[str], ctx: Context):
         if self.context_size > 0:
             logger.info(f"Context-aware translation enabled with {self.context_size} pages of history")
 
-        # 构建上下文字符串
-        # Build the context string
-        prev_ctx = self._build_prev_context()
-
-        # 如果是 ChatGPT 或 ChatGPT2Stage 翻译器，则专门处理上下文注入
-        # Special handling for ChatGPT and ChatGPT2Stage translators: inject context
+        # ChatGPT and ChatGPT2Stage get their own context injection
         if config.translator.translator in [Translator.chatgpt, Translator.chatgpt_2stage]:
-            if config.translator.translator == Translator.chatgpt:
-                from .translators.chatgpt import OpenAITranslator
-                translator = OpenAITranslator()
-            else:  # chatgpt_2stage
-                from .translators.chatgpt_2stage import ChatGPT2StageTranslator
-                translator = ChatGPT2StageTranslator()
-                
-            translator.parse_args(config.translator)
-            translator.set_prev_context(prev_ctx)
+            return await self._dispatch_to_chatgpt(config, texts, ctx)
 
-            if pages_used > 0:
-                context_count = prev_ctx.count("<|")
-                logger.info(f"Carrying {pages_used} pages of context, {context_count} sentences as translation reference")
-            if skipped > 0:
-                logger.warning(f"Skipped {skipped} pages with no sentences")
-                
+        with self._earlier_pages_given_to(config.translator.translator_gen):
+            return await dispatch_translation(
+                config.translator.translator_gen,
+                texts,
+                config.translator,
+                self.use_mtpe,
+                ctx,
+                'cpu' if self._gpu_limited_memory else self.device
+            )
 
-            
-            # ChatGPT2Stage 需要传递 ctx 参数，普通 ChatGPT 不需要
-            if config.translator.translator == Translator.chatgpt_2stage:
-                # 添加result_path_callback到Context，让translator可以保存bboxes_fixed.png
-                ctx.result_path_callback = self._result_path
-                return await translator._translate(ctx.from_lang, config.translator.target_lang, texts, ctx)
-            else:
-                return await translator._translate(ctx.from_lang, config.translator.target_lang, texts)
+    async def _dispatch_to_chatgpt(self, config: Config, texts: list[str], ctx: Context):
+        prev_ctx = self._build_prev_context()
+        if config.translator.translator == Translator.chatgpt:
+            from .translators.chatgpt import OpenAITranslator
+            translator = OpenAITranslator()
+        else:  # chatgpt_2stage
+            from .translators.chatgpt_2stage import ChatGPT2StageTranslator
+            translator = ChatGPT2StageTranslator()
 
+        translator.parse_args(config.translator)
+        translator.set_prev_context(prev_ctx)
+        self._log_chatgpt_context(prev_ctx)
 
-        return await dispatch_translation(
-            config.translator.translator_gen,
-            texts,
-            config.translator,
-            self.use_mtpe,
-            ctx,
-            'cpu' if self._gpu_limited_memory else self.device
-        )
+        # ChatGPT2Stage 需要传递 ctx 参数，普通 ChatGPT 不需要
+        if config.translator.translator == Translator.chatgpt_2stage:
+            # 添加result_path_callback到Context，让translator可以保存bboxes_fixed.png
+            ctx.result_path_callback = self._result_path
+            return await translator._translate(ctx.from_lang, config.translator.target_lang, texts, ctx)
+        return await translator._translate(ctx.from_lang, config.translator.target_lang, texts)
+
+    def _log_chatgpt_context(self, prev_ctx: str) -> None:
+        pages_used = len(recent_pages(self.all_page_translations, self.context_size))
+        skipped = max(0, min(self.context_size, len(self.all_page_translations)) - pages_used)
+        if pages_used > 0:
+            context_count = prev_ctx.count("<|")
+            logger.info(f"Carrying {pages_used} pages of context, {context_count} sentences as translation reference")
+        if skipped > 0:
+            logger.warning(f"Skipped {skipped} pages with no sentences")
 
     async def _run_text_translation(self, config: Config, ctx: Context):
         # 检查text_regions是否为None或空
@@ -1091,8 +1102,7 @@ class MangaTranslator:
             # 如果是none翻译器，不需要调用翻译服务，文本已经设置为空  
             # If using none translator, no need to call translation service, text is already set to empty  
             if config.translator.translator != Translator.none:  
-                # 自动给 ChatGPT 加上下文，其他翻译器不改变
-                # Automatically add context to ChatGPT, no change for other translators
+                # Earlier-page context goes to ChatGPT and to translators that take earlier pages
                 texts = [region.text for region in ctx.text_regions]
                 translated_sentences = \
                     await self._dispatch_with_context(config, texts, ctx)

@@ -5,13 +5,15 @@ from PIL import Image
 from pydantic import BaseModel
 
 from manga_translator import Config
-from server.sent_data_internal import fetch_data_stream, NotifyType, fetch_data
+from server.sent_data_internal import fetch_data_stream, NotifyType, fetch_data, post_attributes
 
 class ExecutorInstance(BaseModel):
     ip: str
     port: int
     busy: bool = False
     nonce: Optional[str] = None
+    gallery_key: Optional[str] = None
+    """The gallery whose earlier pages the executor remembers as translation context."""
 
     def free_executor(self):
         self.busy = False
@@ -20,23 +22,39 @@ class ExecutorInstance(BaseModel):
         # The executor rejects internal calls whose X-Nonce differs from the nonce it was started with.
         return {"X-Nonce": self.nonce} if self.nonce else {}
 
+    def url(self, path: str) -> str:
+        return "http://"+self.ip+":"+str(self.port)+path
+
+    async def use_gallery(self, gallery_key: Optional[str]) -> None:
+        """Clears the executor's page memory when a page comes from another gallery. Unknown galleries keep it."""
+        if gallery_key is None or gallery_key == self.gallery_key:
+            return
+        await self.clear_page_context()
+        self.gallery_key = gallery_key
+
+    async def forget_gallery(self) -> None:
+        """Clears the page memory and the gallery, so the next page starts fresh whatever gallery it is from."""
+        await self.clear_page_context()
+        self.gallery_key = None
+
+    async def clear_page_context(self) -> None:
+        await post_attributes(self.url("/simple_execute/clear_page_context"), {}, headers=self.auth_headers())
+
     async def sent(self, image: Image, config: Config):
-        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate", image, config,
-                                headers=self.auth_headers())
+        return await fetch_data(self.url("/simple_execute/translate"), image, config, headers=self.auth_headers())
 
     async def sent_stream(self, image: Image, config: Config, sender: NotifyType):
-        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate", image, config, sender,
-                                headers=self.auth_headers())
+        await fetch_data_stream(self.url("/execute/translate"), image, config, sender, headers=self.auth_headers())
 
     async def sent_batch(self, images: List[Image.Image], config: Config, batch_size: int):
         """发送批量翻译请求"""
-        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate_batch", 
+        return await fetch_data(self.url("/simple_execute/translate_batch"),
                                {"images": images, "config": config, "batch_size": batch_size},
                                headers=self.auth_headers())
 
     async def sent_batch_stream(self, images: List[Image.Image], config: Config, batch_size: int, sender: NotifyType):
         """发送批量翻译流式请求"""
-        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate_batch",
+        await fetch_data_stream(self.url("/execute/translate_batch"),
                                {"images": images, "config": config, "batch_size": batch_size}, config, sender,
                                headers=self.auth_headers())
 

@@ -23,7 +23,10 @@ async def fetch_data_stream(url, image: Image, config: Config, sender: NotifyTyp
                 raise HTTPException(response.status, detail=await response.text())
 
 async def fetch_data(url, image: Image, config: Config, headers: Mapping[str, str] = {}):
-    attributes = {"image": image, "config": config}
+    return await post_attributes(url, {"image": image, "config": config}, headers)
+
+async def post_attributes(url, attributes: dict, headers: Mapping[str, str] = {}):
+    """Calls a translator method over /simple_execute with these keyword arguments and returns its result."""
     data = pickle.dumps(attributes)
 
     async with aiohttp.ClientSession() as session:

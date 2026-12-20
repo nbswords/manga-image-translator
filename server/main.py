@@ -242,6 +242,22 @@ def generate_nonce():
     return secrets.token_hex(16)
 
 def start_translator_client_proc(host: str, port: int, nonce: str, params: Namespace):
+    cmds = translator_client_command(host, port, nonce, params)
+    base_path = os.path.dirname(os.path.abspath(__file__))
+    parent = os.path.dirname(base_path)
+    proc = subprocess.Popen(cmds, cwd=parent)
+    executor_instances.register(ExecutorInstance(ip=host, port=port, nonce=nonce))
+
+    def handle_exit_signals(signal, frame):
+        proc.terminate()
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, handle_exit_signals)
+    signal.signal(signal.SIGTERM, handle_exit_signals)
+
+    return proc
+
+def translator_client_command(host: str, port: int, nonce: str, params: Namespace) -> list[str]:
     cmds = [
         sys.executable,
         '-m', 'manga_translator',
@@ -263,20 +279,10 @@ def start_translator_client_proc(host: str, port: int, nonce: str, params: Names
     if getattr(params, 'pre_dict', None):
         cmds.extend(['--pre-dict', params.pre_dict])
     if getattr(params, 'post_dict', None):
-        cmds.extend(['--post-dict', params.post_dict])       
-    base_path = os.path.dirname(os.path.abspath(__file__))
-    parent = os.path.dirname(base_path)
-    proc = subprocess.Popen(cmds, cwd=parent)
-    executor_instances.register(ExecutorInstance(ip=host, port=port, nonce=nonce))
-
-    def handle_exit_signals(signal, frame):
-        proc.terminate()
-        sys.exit(0)
-
-    signal.signal(signal.SIGINT, handle_exit_signals)
-    signal.signal(signal.SIGTERM, handle_exit_signals)
-
-    return proc
+        cmds.extend(['--post-dict', params.post_dict])
+    if getattr(params, 'context_size', 0) > 0:
+        cmds.extend(['--context-size', str(params.context_size)])
+    return cmds
 
 def prepare(args):
     global nonce

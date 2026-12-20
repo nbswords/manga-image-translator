@@ -45,6 +45,11 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
         self.client.base_url = api_base or CUSTOM_OPENAI_API_BASE
         self.token_count = 0
         self.token_count_last = 0
+        self.earlier_pages = ''
+
+    def set_earlier_pages(self, text: str):
+        """Reference text from earlier pages of the same comic, sent with each request until replaced."""
+        self.earlier_pages = text
 
     def parse_args(self, args: TranslatorConfig):
         self.config = args.chatgpt_config
@@ -99,24 +104,13 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
         yield prompt.lstrip(), len(queries) - i_offset
 
     def _format_prompt_log(self, to_lang: str, prompt: str) -> str:
+        parts = ['System:', self.chat_system_template.format(to_lang=to_lang)]
+        if self.earlier_pages:
+            parts += ['System:', self.earlier_pages]
         if to_lang in self.chat_sample:
-            return '\n'.join([
-                'System:',
-                self.chat_system_template.format(to_lang=to_lang),
-                'User:',
-                self.chat_sample[to_lang][0],
-                'Assistant:',
-                self.chat_sample[to_lang][1],
-                'User:',
-                prompt,
-            ])
-        else:
-            return '\n'.join([
-                'System:',
-                self.chat_system_template.format(to_lang=to_lang),
-                'User:',
-                prompt,
-            ])
+            parts += ['User:', self.chat_sample[to_lang][0], 'Assistant:', self.chat_sample[to_lang][1]]
+        parts += ['User:', prompt]
+        return '\n'.join(parts)
 
     async def _translate(self, from_lang: str, to_lang: str, queries: List[str]) -> List[str]:
         translations = []
@@ -216,6 +210,8 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
 
     async def _request_translation(self, to_lang: str, prompt: str) -> str:
         messages = [{'role': 'system', 'content': self.chat_system_template.format(to_lang=to_lang)}]
+        if self.earlier_pages:
+            messages.append({'role': 'system', 'content': self.earlier_pages})
 
         # Add chat samples if available
         lang_chat_samples = self.get_chat_sample(to_lang)

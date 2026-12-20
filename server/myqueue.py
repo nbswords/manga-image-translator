@@ -1,6 +1,8 @@
 import asyncio
 import os
 from typing import List, Optional
+from urllib.parse import urlsplit
+from uuid import uuid4
 
 from PIL import Image
 from fastapi import HTTPException
@@ -10,13 +12,25 @@ from manga_translator import Config
 from server.instance import executor_instances
 from server.sent_data_internal import NotifyType
 
+def gallery_key_for(req: Request) -> Optional[str]:
+    """The page that sent the request, without its #fragment; None when the client did not say.
+    Uploads from this server's own web page belong to no gallery, so each one starts a new one."""
+    referer = req.headers.get('referer')
+    if not referer:
+        return None
+    if urlsplit(referer).netloc == req.url.netloc:
+        return f'upload-{uuid4()}'
+    return referer.split('#', 1)[0]
+
 class QueueElement:
     req: Request
     image: Image.Image | str
     config: Config
+    gallery_key: Optional[str]
 
     def __init__(self, req: Request, image: Image.Image, config: Config, length):
         self.req = req
+        self.gallery_key = gallery_key_for(req)
         if length > 10:
             #todo: store image in "upload-cache" folder
             self.image = image
@@ -113,12 +127,14 @@ async def wait_in_queue(task: QueueElement | BatchQueueElement, notify: NotifyTy
             try:
                 # Process batch translation task
                 if isinstance(task, BatchQueueElement):
+                    await instance.forget_gallery()
                     if notify:
                         await instance.sent_batch_stream(task.images, task.config, task.batch_size, notify)
                     else:
                         result = await instance.sent_batch(task.images, task.config, task.batch_size)
                 else:
                     # Process single translation task
+                    await instance.use_gallery(task.gallery_key)
                     if notify:
                         await instance.sent_stream(task.image, task.config, notify)
                     else:
