@@ -246,7 +246,7 @@ Or use the compose file
 docker-compose -f docker/docker-compose-web-with-cpu.yml up
 ```
 
-The Web Server starts on port [8000](http://localhost:8000) by default, and the translation results will be saved in the `/result` folder.
+The Web Server starts on port [5003](http://localhost:5003) by default, and the translation results will be saved in the `/result` folder.
 
 ##### Using Nvidia GPU
 
@@ -317,7 +317,7 @@ $ python -m manga_translator local -v -i <path>
 # Start a web server.
 $ cd server
 $ python main.py --use-gpu
-# The web demo service address is http://127.0.0.1:8000
+# The web demo service address is http://127.0.0.1:5003
 ```
 #### New UI
 [Documentation](../main/front/README.md)
@@ -327,11 +327,11 @@ $ python main.py --use-gpu
 # Start a web server.
 $ cd server
 $ python main.py --use-gpu
-# The API service address is http://127.0.0.1:8001
+# The API service address is http://127.0.0.1:5003
 ```
 #### API Documentation
 
-Read the openapi documentation at: `127.0.0.1:8000/docs`
+Read the openapi documentation at: `127.0.0.1:5003/docs`
 
 [FastAPI-html](https://cfbed.1314883.xyz/file/1741386061808_FastAPI%20-%20Swagger%20UI.html)
 
@@ -448,7 +448,7 @@ shared              run in API mode
 
 ```text
 --host HOST           Host address (default: 127.0.0.1)
---port PORT           Port number (default: 8000)
+--port PORT           Port number (default: 5003)
 --start-instance      Whether an instance of the translator should be started automatically
 --nonce NONCE         Nonce used to secure internal Web Server communication, set to "None" to disable
 --models-ttl MODELS_TTL  Time in seconds to keep models in memory after last use (0 means forever)

@@ -34,7 +34,7 @@ npm install
 
 ### Development
 
-Prepare Fast API server at `http://127.0.0.1:8000/`
+Prepare Fast API server at `http://127.0.0.1:5003/`
 According to this repository:
 
 https://github.com/zyddnys/manga-image-translator

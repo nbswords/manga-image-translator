@@ -239,7 +239,7 @@ docker run \
 docker-compose -f docker/docker-compose-web-with-cpu.yml up
 ```
 
-Web 服务器默认在 [8000](http://localhost:8000) 端口启动，翻译结果将保存在 `/result` 文件夹中。
+Web 服务器默认在 [5003](http://localhost:5003) 端口启动，翻译结果将保存在 `/result` 文件夹中。
 
 ##### 使用 Nvidia GPU
 
@@ -310,7 +310,7 @@ $ python -m manga_translator local -v -i <path>
 # 启动网页服务器.
 $ cd server
 $ python main.py --use-gpu
-# 网页demo服务地址为http://127.0.0.1:8000
+# 网页demo服务地址为http://127.0.0.1:5003
 ```
 #### 新版UI
 [文档](../main/front/README_CN.md) 
@@ -320,11 +320,11 @@ $ python main.py --use-gpu
 # 启动网页服务器.
 $ cd server
 $ python main.py --use-gpu
-# API服务地址为http://127.0.0.1:8001
+# API服务地址为http://127.0.0.1:5003
 ```
 #### API 文档
 
-阅读 openapi 文档：`127.0.0.1:8000/docs`
+阅读 openapi 文档：`127.0.0.1:5003/docs`
 
 [FastAPI-html](https://cfbed.1314883.xyz/file/1741386061808_FastAPI%20-%20Swagger%20UI.html)  
 
@@ -441,7 +441,7 @@ shared              以 API 模式运行
 
 ```text
 --host HOST           主机地址（默认：127.0.0.1）
---port PORT           端口号（默认：8000）
+--port PORT           端口号（默认：5003）
 --start-instance      是否应自动启动翻译器实例
 --nonce NONCE         用于保护内部 Web 服务器通信的 Nonce
 --models-ttl MODELS_TTL  模型在内存中的 TTL（秒）（0 表示永远）

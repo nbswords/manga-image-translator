@@ -21,7 +21,7 @@ npm install
 
 ### 开发
 
-在 `http://127.0.0.1:8000/` 准备 Fast API 服务器
+在 `http://127.0.0.1:5003/` 准备 Fast API 服务器
 参照此仓库：
 
 https://github.com/zyddnys/manga-image-translator
