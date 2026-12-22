@@ -1197,6 +1197,8 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `OPENAI_API_BASE`                      | OpenAI API Base URL                                                                            | `https://api.openai.com/v1`        | Defaults to official address                                                                               |
 | `GROQ_API_KEY`                         | Groq API Key                                                                                             | `''`                               |                                                                                                           |
 | `GROQ_MODEL`                           | Groq Model name                                                                                          | `'openai/gpt-oss-20b'`             |                                                                                                           |
+| `CONTEXT_RETENTION` | Send Groq its earlier replies as context | `''` | `true` turns it on |
+| `CONTEXT_LENGTH` | How many earlier messages Groq keeps | `20` | Must be a number |
 | `SAKURA_API_BASE`                      | SAKURA API Address                                                                                 | `http://127.0.0.1:8080/v1`         |                                                                                                           |
 | `SAKURA_VERSION`                       | SAKURA API Version                                                                                 | `'0.9'`                            | `0.9` or `0.10`                                                                                           |
 | `SAKURA_DICT_PATH`                     | Path to SAKURA dictionary                                                                          | `./dict/sakura_dict.txt`           |                                                                                                           |
@@ -1209,6 +1211,8 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `ATLASCLOUD_API_KEY`                   | Atlas Cloud API Key                                                                                      | `''`                               |                                                                                                           |
 | `ATLASCLOUD_API_BASE`                  | Atlas Cloud API Base URL                                                                                 | `https://api.atlascloud.ai/v1`     |                                                                                                           |
 | `ATLASCLOUD_MODEL`                     | Atlas Cloud Model name                                                                                   | `deepseek-ai/deepseek-v4-flash` | Full list: <https://api.atlascloud.ai/v1/models>                                                          |
+| `TOGETHER_API_KEY` | Together AI API Key | `''` | First stage of `gemini_2stage` |
+| `TOGETHER_VL_MODEL` | Together AI vision model name | `Qwen/Qwen2.5-VL-72B-Instruct` | |
 | `API_ROUTE_API_KEY` | API Route API key | `''` | [API Route](https://api-route.com) |
 | `API_ROUTE_API_BASE` | API Route base URL | `https://global.api-route.com/v1` | |
 | `API_ROUTE_MODEL` | API Route model ID | `gpt-6.1-sol` | Available IDs come from authenticated `GET /v1/models` |
@@ -1218,6 +1222,7 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `CUSTOM_OPENAI_MODEL_CONF`             | Custom OpenAI compatible model configuration                                              | `''`                               | Example: `qwen2`                                                                                          |
 | `CUSTOM_OPENAI_REASONING_EFFORT`       | Reasoning effort sent with every custom OpenAI request                                    | `''`                               | Example: `none` turns off thinking for models such as Gemma 4 in Ollama; empty sends nothing              |
 | `CUSTOM_OPENAI_GPT_CONFIG`             | Prompt config used when a request brings no `gpt_config` of its own                       | `''`                               | Example: `examples/gpt_config-example.yaml`                                                               |
+| `WS_SECRET` | Secret sent as the `x-secret` header in WebSocket mode | `''` | |
 
 **Instructions for use:**
 

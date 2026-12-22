@@ -1184,6 +1184,8 @@ SAKURA_DICT_PATH=PATH_TO_YOUR_FILE
 | `OPENAI_API_BASE`             | OpenAI API 基础地址                                                 | `https://api.openai.com/v1`          | 默认为官方地址                                                                                       |  
 | `GROQ_API_KEY`                | Groq API 密钥                                                          | `''`                                 |                                                                                                    |  
 | `GROQ_MODEL`                  | Groq 模型名称                                                          | `'openai/gpt-oss-20b'`               |                                                                                                    |
+| `CONTEXT_RETENTION` | 把 Groq 之前的回复作为上下文发送 | `''` | 设为 `true` 开启 |
+| `CONTEXT_LENGTH` | Groq 保留的历史消息数量 | `20` | 必须是数字 |
 | `SAKURA_API_BASE`             | SAKURA API 地址                                                   | `http://127.0.0.1:8080/v1`           |                                                                                                    |  
 | `SAKURA_VERSION`               | SAKURA API 版本                                                     | `'0.9'`                              | `0.9` 或 `0.10`                                                                                    |  
 | `SAKURA_DICT_PATH`            | SAKURA 术语表路径                                                   | `./dict/sakura_dict.txt`             |                                                                                                    |  
@@ -1196,6 +1198,8 @@ SAKURA_DICT_PATH=PATH_TO_YOUR_FILE
 | `ATLASCLOUD_API_KEY`         | Atlas Cloud API 密钥                                                   | `''`                                 |                                                                                                    |  
 | `ATLASCLOUD_API_BASE`        | Atlas Cloud API 基础地址                                               | `https://api.atlascloud.ai/v1`       |                                                                                                    |  
 | `ATLASCLOUD_MODEL`           | Atlas Cloud 模型名称                                                   | `'deepseek-ai/deepseek-v4-flash'` | 完整列表：<https://api.atlascloud.ai/v1/models>                                                     |  
+| `TOGETHER_API_KEY` | Together AI API 密钥 | `''` | 用于 `gemini_2stage` 的第一阶段 |
+| `TOGETHER_VL_MODEL` | Together AI 视觉模型名称 | `Qwen/Qwen2.5-VL-72B-Instruct` | |
 | `API_ROUTE_API_KEY` | API Route API 密钥 | `''` | [API Route](https://api-route.com) |
 | `API_ROUTE_API_BASE` | API Route API 基础地址 | `https://global.api-route.com/v1` | |
 | `API_ROUTE_MODEL` | API Route 模型 ID | `gpt-6.1-sol` | 可用模型以携带密钥的 `GET /v1/models` 返回结果为准 |
@@ -1205,6 +1209,7 @@ SAKURA_DICT_PATH=PATH_TO_YOUR_FILE
 | `CUSTOM_OPENAI_MODEL_CONF`    | 自定义 OpenAI 兼容模型配置                                               | `''`                                 | 例如：`qwen2`                                                                                        |
 | `CUSTOM_OPENAI_REASONING_EFFORT` | 每次自定义 OpenAI 请求附带的推理强度                                | `''`                                 | 例如：`none` 可在 Ollama 中关闭 Gemma 4 等模型的思考；留空则不发送                                       |  
 | `CUSTOM_OPENAI_GPT_CONFIG`    | 请求未自带 `gpt_config` 时使用的提示词配置                               | `''`                                 | 例如：`examples/gpt_config-example.yaml`                                                              |
+| `WS_SECRET` | WebSocket 模式中作为 `x-secret` 请求头发送的密钥 | `''` | |
 
 
 **使用说明：**
