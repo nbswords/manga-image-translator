@@ -48,6 +48,11 @@ MANIFEST
 /input/
 /input-translated/
 
+# Manga Studio's settings and caches
+/MangaStudio_Data/temp/*
+!/MangaStudio_Data/temp/.gitkeep
+/MangaStudio_Data/studio_config.json
+
 # SSL Used for running server locally
 cert.pem
 key.pem
