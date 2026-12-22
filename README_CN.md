@@ -204,7 +204,7 @@ $ pip install -r requirements.txt
 要求：
 
 - Docker (使用 CUDA / GPU 加速需要 19.03+ 版本)
-- Docker Compose (可选，如果您想使用 `demo/doc` 文件夹中的文件)
+- Docker Compose (可选，如果您想使用 `docker` 文件夹中的文件)
 - Nvidia Container Runtime (可选，如果您想使用 CUDA)
 
 本项目支持 Docker，镜像为 `zyddnys/manga-image-translator:main`。
@@ -236,7 +236,7 @@ docker run \
 > 注意先在文件内添加需要的环境变量
 
 ```bash
-docker-compose -f demo/doc/docker-compose-web-with-cpu.yml up
+docker-compose -f docker/docker-compose-web-with-cpu.yml up
 ```
 
 Web 服务器默认在 [8000](http://localhost:8000) 端口启动，翻译结果将保存在 `/result` 文件夹中。
@@ -270,7 +270,7 @@ docker run \
 > 注意先在文件内添加需要的环境变量
 
 ```bash
-docker-compose -f demo/doc/docker-compose-web-with-gpu.yml up
+docker-compose -f docker/docker-compose-web-with-gpu.yml up
 ```
 
 #### 作为 CLI 使用
@@ -289,13 +289,13 @@ docker run --env="DEEPL_AUTH_KEY=xxx" -v <targetFolder>:/app/<targetFolder> -v <
 要在本地构建Docker镜像，你可以运行以下命令（你的机器上需要安装make工具）：
 
 ```bash
-make build-image
+make -f docker/Makefile build-image
 ```
 
 然后测试构建好的镜像，运行：
 > 某些翻译服务需要 API 密钥才能运行，请将它们作为环境变量传递到 Docker 容器中。在Dockerfile中添加环境变量。
 ```bash
-make run-web-server
+make -f docker/Makefile run-web-server
 ```
 
 ## 使用

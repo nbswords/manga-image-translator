@@ -211,7 +211,7 @@ To use [CUDA](https://developer.nvidia.com/cuda-downloads?target_os=Windows&targ
 Requirements:
 
 - Docker (19.03+ for CUDA / GPU acceleration)
-- Docker Compose (Optional, if you want to use the files in `demo/doc` folder)
+- Docker Compose (Optional, if you want to use the files in `docker` folder)
 - Nvidia Container Runtime (Optional, if you want to use CUDA)
 
 This project supports Docker, with the image being `zyddnys/manga-image-translator:main`.
@@ -243,7 +243,7 @@ Or use the compose file
 > Note that you need to add the required environment variables in the file first
 
 ```bash
-docker-compose -f demo/doc/docker-compose-web-with-cpu.yml up
+docker-compose -f docker/docker-compose-web-with-cpu.yml up
 ```
 
 The Web Server starts on port [8000](http://localhost:8000) by default, and the translation results will be saved in the `/result` folder.
@@ -277,7 +277,7 @@ Or use the compose file (for Web Server + GPU):
 > Note that you need to add the required environment variables in the file first
 
 ```bash
-docker-compose -f demo/doc/docker-compose-web-with-gpu.yml up
+docker-compose -f docker/docker-compose-web-with-gpu.yml up
 ```
 
 #### Use as CLI
@@ -296,13 +296,13 @@ docker run --env="DEEPL_AUTH_KEY=xxx" -v <targetFolder>:/app/<targetFolder> -v <
 To build the docker image locally, you can run the following command (you need to have make tool installed on your machine):
 
 ```bash
-make build-image
+make -f docker/Makefile build-image
 ```
 
 Then test the built image, run:
 > Some translation services require API keys to run, pass them to your docker container as environment variables. Add environment variables in the Dockerfile.
 ```bash
-make run-web-server
+make -f docker/Makefile run-web-server
 ```
 
 ## Usage

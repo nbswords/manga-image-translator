@@ -1,6 +1,6 @@
 build-image:
 	docker rmi manga-image-translator || true
-	docker build . --tag=manga-image-translator
+	docker build . -f docker/Dockerfile --tag=manga-image-translator
 
 run-web-server:
 	docker run --gpus all -p 5003:5003 --ipc=host --rm manga-image-translator \
