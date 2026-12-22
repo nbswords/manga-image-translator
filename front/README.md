@@ -55,6 +55,10 @@ Create a production build:
 npm run build
 ```
 
+## Containers
+
+The container setup (`Dockerfile`, `docker-compose.yml` and `docker-compose.debug.yml`) does not work yet: the image has no build step, and nothing forwards `/api` to the translation server. Use `npm run dev` instead.
+
 ## Image
 
 <img src="docs/img/no_image.png" width=600 />

@@ -3,7 +3,7 @@ services:
   front:
     image: front
     build:
-      context: front
+      context: .
       dockerfile: ./Dockerfile
     environment:
       NODE_ENV: production

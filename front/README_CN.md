@@ -42,6 +42,10 @@ npm run dev
 npm run build
 ```
 
+## 容器
+
+容器配置（`Dockerfile`、`docker-compose.yml` 和 `docker-compose.debug.yml`）目前无法使用：镜像没有构建步骤，也没有把 `/api` 转发到翻译服务器。请改用 `npm run dev`。
+
 ## 图片展示
 
 <img src="docs/img/no_image.png" width=600 />
