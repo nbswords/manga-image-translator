@@ -6,24 +6,25 @@ import re
 from .common import OfflineTranslator
 from ..utils import chunks
 
-class JparacrawlTranslator(OfflineTranslator):
+class JparacrawlBigTranslator(OfflineTranslator):
+    """Base of Sugoi, which uses this model for en->ja. Not offered on its own."""
     _LANGUAGE_CODE_MAP = {
         'JPN': 'ja',
         'ENG': 'en',
     }
     _CT2_MODEL_FOLDERS = {
-        'ja-en': 'jparacrawl/base-ja-en',
-        'en-ja': 'jparacrawl/base-en-ja',
+        'ja-en': 'jparacrawl/big-ja-en',
+        'en-ja': 'jparacrawl/big-en-ja',
     }
     _MODEL_MAPPING = {
         'models': {
-            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/jparacrawl-base-models.zip',
-            'hash': 'e98e0fa35a80d2bc48c16673914639db66da1013ec66cc7b79119cdd3b542ebb',
+            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/jparacrawl-big-models.zip',
+            'hash': '5e0c4cea5a5098152f566de3694602ed3db52927d3df22d2a7bfb8dba2bebe33',
             'archive': {
                 'spm.ja.nopretok.model': 'jparacrawl/',
                 'spm.en.nopretok.model': 'jparacrawl/',
-                'base-ja-en': f'{_CT2_MODEL_FOLDERS["ja-en"]}',
-                'base-en-ja': f'{_CT2_MODEL_FOLDERS["en-ja"]}',
+                'big-ja-en': f'{_CT2_MODEL_FOLDERS["ja-en"]}',
+                'big-en-ja': f'{_CT2_MODEL_FOLDERS["en-ja"]}',
             },
         },
     }
@@ -125,24 +126,6 @@ class JparacrawlTranslator(OfflineTranslator):
         sp = self.sentence_piece_processors[lang]
         translation = sp.decode(queries)
         return translation
-
-class JparacrawlBigTranslator(JparacrawlTranslator):
-    _CT2_MODEL_FOLDERS = {
-        'ja-en': 'jparacrawl/big-ja-en',
-        'en-ja': 'jparacrawl/big-en-ja',
-    }
-    _MODEL_MAPPING = {
-        'models': {
-            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/jparacrawl-big-models.zip',
-            'hash': '5e0c4cea5a5098152f566de3694602ed3db52927d3df22d2a7bfb8dba2bebe33',
-            'archive': {
-                'spm.ja.nopretok.model': 'jparacrawl/',
-                'spm.en.nopretok.model': 'jparacrawl/',
-                'big-ja-en': f'{_CT2_MODEL_FOLDERS["ja-en"]}',
-                'big-en-ja': f'{_CT2_MODEL_FOLDERS["en-ja"]}',
-            },
-        },
-    }
 
 class SugoiTranslator(JparacrawlBigTranslator):
     """

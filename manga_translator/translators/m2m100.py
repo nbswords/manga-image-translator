@@ -9,7 +9,7 @@ from .common import OfflineTranslator
 # https://gist.github.com/ymoslem/a414a0ead0d3e50f4d7ff7110b1d1c0d
 # https://github.com/ymoslem/DesktopTranslator
 
-class M2M100Translator(OfflineTranslator):
+class M2M100BigTranslator(OfflineTranslator):
     # Refer to https://github.com/ymoslem/DesktopTranslator/blob/main/utils/m2m_languages.json
     # other languages can be added as well
     _LANGUAGE_CODE_MAP = {
@@ -40,13 +40,13 @@ class M2M100Translator(OfflineTranslator):
         'IND': '__id__'
     }
     _MODEL_SUB_DIR = os.path.join(OfflineTranslator._MODEL_SUB_DIR, 'm2m_100')
-    _CT2_MODEL_DIR = 'm2m100_418m'
+    _CT2_MODEL_DIR = 'm2m100_12b'
     _MODEL_MAPPING = {
         'models': {
-            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/m2m100_418m_ct2.zip',
-            'hash': '8a9cd0e00505a7879f26e5a1b396b447bc29967783a1e17e8df5eecb0c13d1c3',
+            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/m2m100_12b_ct2.zip',
+            'hash': '742d5380c2837affd3680339145d37fc78f537ad633958347b76e9be9c577662',
             'archive': {
-                'm2m100_418m/': '.',
+                'm2m100_12b/': '.',
             },
         },
     }
@@ -103,16 +103,3 @@ class M2M100Translator(OfflineTranslator):
         prefix_len = len(lang) + 1
         translation = [''.join(query)[prefix_len:] for query in translation]
         return translation
-
-class M2M100BigTranslator(M2M100Translator):
-    _MODEL_SUB_DIR = os.path.join(OfflineTranslator._MODEL_SUB_DIR, 'm2m_100')
-    _CT2_MODEL_DIR = 'm2m100_12b'
-    _MODEL_MAPPING = {
-        'models': {
-            'url': 'https://github.com/zyddnys/manga-image-translator/releases/download/beta-0.3/m2m100_12b_ct2.zip',
-            'hash': '742d5380c2837affd3680339145d37fc78f537ad633958347b76e9be9c577662',
-            'archive': {
-                'm2m100_12b/': '.',
-            },
-        },
-    }

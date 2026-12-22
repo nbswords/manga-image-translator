@@ -18,4 +18,4 @@ torchvision
 #   pip uninstall onnxruntime -y && pip install onnxruntime-rocm
 
 # Note: ctranslate2 does not support ROCm.
-# Use m2m100_hf / nllb instead of m2m100 / nllb for offline translation on ROCm.
+# The offline translators need it, so use custom_openai with a local model instead.

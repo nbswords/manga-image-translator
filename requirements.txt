@@ -47,11 +47,8 @@ khatt==0.4.0
 pyhyphen==4.0.4
 langcodes[data]==3.5.1
 manga-ocr==0.1.16
-langdetect==1.0.9
 # Build the Python 3.13 / Cython 3 fixes from source (requires a C++ compiler).
 pydensecrf @ git+https://github.com/zyddnys/pydensecrf.git@fix/python313-cython3
-accelerate==1.15.0
-bitsandbytes==0.50.2
 uvicorn==0.54.0
 fastapi==0.143.0
 pydantic==2.14.0

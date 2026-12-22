@@ -24,8 +24,8 @@ def translator_used_for(request_json):
     ('{"translator": {"target_lang": "CHT"}}', Translator.custom_openai),
     ('{}', Translator.custom_openai),
     ('{"translator": {"translator": "sugoi"}}', Translator.sugoi),
-    ('{"translator": {"translator_chain": "nllb:ENG"}}', Translator.sugoi),
-    ('{"translator": {"selective_translation": "nllb:ENG"}}', Translator.sugoi),
+    ('{"translator": {"translator_chain": "m2m100_big:ENG"}}', Translator.sugoi),
+    ('{"translator": {"selective_translation": "m2m100_big:ENG"}}', Translator.sugoi),
 ])
 def test_default_fills_in_only_when_the_request_names_no_translator(monkeypatch, request_json, used):
     monkeypatch.setattr(default_translator, 'DEFAULT_TRANSLATOR', Translator.custom_openai)

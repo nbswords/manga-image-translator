@@ -40,8 +40,7 @@ LANGUAGES = {
 # A dictionary to group translators in the dropdown menu for better readability.
 TRANSLATOR_GROUPS = {
     "--- OFFLINE MODELS (No API Key) ---": [
-        "sugoi", "m2m100", "m2m100_big", "nllb", "nllb_big", "mbart50",
-        "jparacrawl", "jparacrawl_big", "qwen2", "qwen2_big", "offline"
+        "sugoi", "m2m100_big", "offline"
     ],
     "--- API-BASED (Requires Setup) ---": [
         "deepl", "gemini", "deepseek", "groq", "atlascloud", "youdao", "baidu",
@@ -99,21 +98,9 @@ TRANSLATOR_CAPABILITIES = {
     "sugoi": {  # Primarily Japanese to English
         'JPN': ['ENG']
     },
-    "jparacrawl": {  # Japanese to English
-        'JPN': ['ENG']
-    },
-    "jparacrawl_big": {  # Japanese to English
-        'JPN': ['ENG']
-    },
 
     # --- MULTILINGUAL OFFLINE MODELS (Assumed to be versatile) ---
-    "nllb": {'__any__': '__all__'},
-    "nllb_big": {'__any__': '__all__'},
-    "m2m100": {'__any__': '__all__'},
     "m2m100_big": {'__any__': '__all__'},
-    "mbart50": {'__any__': '__all__'},
-    "qwen2": {'__any__': '__all__'},
-    "qwen2_big": {'__any__': '__all__'},
     "offline": {'__any__': '__all__'},
 
     # --- OTHER ACTIONS (No translation capabilities) ---

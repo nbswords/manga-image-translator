@@ -779,16 +779,8 @@ shared              以 API 模式运行
         "api_route",
         "custom_openai",
         "offline",
-        "nllb",
-        "nllb_big",
         "sugoi",
-        "jparacrawl",
-        "jparacrawl_big",
-        "m2m100",
-        "m2m100_big",
-        "mbart50",
-        "qwen2",
-        "qwen2_big"
+        "m2m100_big"
       ],
       "title": "Translator",
       "type": "string"
@@ -1140,16 +1132,8 @@ FIL: 菲律宾语（他加禄语）
 | sakura        |         |         | 需要 `SAKURA_API_BASE`                               |  
 | custom_openai |         |         | 需要 `CUSTOM_OPENAI_API_BASE` `CUSTOM_OPENAI_MODEL` |  
 | offline       |         | ✔️      | 为语言选择最合适的离线翻译器    |  
-| nllb          |         | ✔️      | 离线翻译模型                                 |  
-| nllb_big      |         | ✔️      | 更大的NLLB模型                               |  
 | sugoi         |         | ✔️      | Sugoi V4.0 模型                                        |  
-| jparacrawl    |         | ✔️      | 日文翻译模型                                  |  
-| jparacrawl_big|         | ✔️      | 更大的日文翻译模型                            |  
-| m2m100        |         | ✔️      | 支持多语言翻译                                  |  
-| m2m100_big    |         | ✔️      | 更大的M2M100模型                               |  
-| mbart50       |         | ✔️      | 多语言翻译模型                                |  
-| qwen2         |         | ✔️      | 千问2模型                                     |  
-| qwen2_big     |         | ✔️      | 更大的千问2模型                               |  
+| m2m100_big    |         | ✔️      | 支持多语言翻译的M2M100模型                               |  
 | none          |         | ✔️      | 翻译为空文本                                 |  
 | original      |         | ✔️      | 保留原始文本                                      |  
 

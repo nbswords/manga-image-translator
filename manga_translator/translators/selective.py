@@ -2,7 +2,7 @@ from typing import Callable, List
 import py3langid as langid
 
 from .common import OfflineTranslator, ISO_639_1_TO_VALID_LANGUAGES
-from .m2m100 import M2M100Translator
+from .m2m100 import M2M100BigTranslator
 from .sugoi import SugoiTranslator
 
 
@@ -20,7 +20,7 @@ class SelectiveOfflineTranslator(OfflineTranslator):
     '''
 
     _LANGUAGE_CODE_MAP = {
-        **M2M100Translator._LANGUAGE_CODE_MAP,
+        **M2M100BigTranslator._LANGUAGE_CODE_MAP,
         **SugoiTranslator._LANGUAGE_CODE_MAP,
     }
 
