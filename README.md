@@ -22,7 +22,7 @@ This project is v2 of [Qiú wén zhuǎn yì zhì](https://github.com/PatchyVideo
 
 ## This fork
 
-On Windows, double-click `start.bat` and pick what to start. Its menu opens these launchers, which also work on their own:
+On Windows, double-click `start.bat` and pick what to start. Its menu opens the first three of these launchers, and all of them also work on their own:
 
 | Launcher | Starts |
 | :--- | :--- |
@@ -33,7 +33,7 @@ On Windows, double-click `start.bat` and pick what to start. Its menu opens thes
 
 - **Python environment:** the launchers use `.venv` in the project folder, then `venv`. If neither exists, the Windows launchers offer to create one.
 - **Extra packages:** Manga Studio needs `uv pip install -r requirements/manga-studio.txt`, and the web UI needs `npm ci` in `front/`. Their launchers offer to run these.
-- **Port:** the server uses 5003 by default. For the web UI, `MT_SERVER_URL` names a server at another address.
+- **Port:** the server uses 5003 by default. For the web UI, the Windows environment variable `MT_SERVER_URL` names a server at another address.
 - **Settings:** copy [`examples/Example.env`](examples/Example.env) to `.env` in the project folder and fill in your keys. It lists every setting with its default.
 - **Ollama:** set `CUSTOM_OPENAI_MODEL` to your model and `DEFAULT_TRANSLATOR` to `custom_openai`. The server launcher warns when Ollama or the model is missing.
 

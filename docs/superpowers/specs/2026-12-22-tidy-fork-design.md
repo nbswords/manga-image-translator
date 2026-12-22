@@ -1,6 +1,6 @@
 # Tidying the manga-image-translator fork: design, revision 2
 
-Date: 2026-12-22. Base: `1006f09` (upstream `d7ede06` plus 9 commits). Nothing has been changed yet.
+Date: 2026-12-22. Base: `1006f09` (upstream `d7ede06` plus 9 commits). Implemented on the branch `chore/tidy-repo`; "Added after the reorganization" at the end lists what differs from this plan.
 
 **What changed since revision 1:** you want to keep every feature, sometimes use the desktop and web UIs, and have the
 environment and functions aligned. So nothing is trimmed any more. Everything gets a clear place, and each feature is made
@@ -286,6 +286,8 @@ Keep upstream's text otherwise, to limit conflicts.
 ---
 
 # Added after the reorganization
+
+These additions bring the root to 28 entries instead of 26, and also change a few files in `server/` and `manga_translator/`.
 
 - **`start.bat`** in the root opens a menu for the launchers.
 - **Missing pieces:** the launchers offer to create `.venv`, or to install PySide6 or the web UI's packages. No answer counts as no.
