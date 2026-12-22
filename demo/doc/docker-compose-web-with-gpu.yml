@@ -43,7 +43,7 @@ services:
       # sakura  
       SAKURA_API_BASE: 'http://127.0.0.1:8080/v1'  
       SAKURA_VERSION: '0.9'  
-      SAKURA_DICT_PATH: './sakura_dict.txt'  
+      SAKURA_DICT_PATH: './dict/sakura_dict.txt'  
       
       # Caiyun  
       CAIYUN_TOKEN: ''  

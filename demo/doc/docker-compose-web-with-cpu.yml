@@ -29,7 +29,7 @@ services:
       OPENAI_HTTP_PROXY: ''
       
       # glossary
-      OPENAI_GLOSSARY_PATH: './sakura_dict.txt'  
+      OPENAI_GLOSSARY_PATH: './dict/sakura_dict.txt'  
       
       # Groq  
       GROQ_API_KEY: ''  
@@ -38,7 +38,7 @@ services:
       # sakura  
       SAKURA_API_BASE: 'http://127.0.0.1:8080/v1'  
       SAKURA_VERSION: '0.9'  
-      SAKURA_DICT_PATH: './sakura_dict.txt'  
+      SAKURA_DICT_PATH: './dict/sakura_dict.txt'  
       
       # Caiyun  
       CAIYUN_TOKEN: ''  
