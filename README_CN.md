@@ -36,6 +36,9 @@
 - **端口：** 服务器默认使用 5003。网页 UI 可以用 Windows 环境变量 `MT_SERVER_URL` 指定其他地址的服务器。
 - **设置：** 将 [`examples/Example.env`](examples/Example.env) 复制为项目文件夹中的 `.env`，然后填写密钥。其中列出了所有设置及其默认值。
 - **Ollama：** 将 `CUSTOM_OPENAI_MODEL` 设为你的模型，并将 `DEFAULT_TRANSLATOR` 设为 `custom_openai`。如果 Ollama 没有运行或模型未安装，服务器启动脚本会给出提示。
+- **前文参考：** ComicRead 启动脚本会把上一页提供给 `custom_openai`，帮助保持人名和语气一致。可以用 `--context-size` 修改页数。
+- **日文同人志提示词：** 将 `CUSTOM_OPENAI_GPT_CONFIG` 设为 [`examples/gpt_config-doujin-cht.yaml`](examples/gpt_config-doujin-cht.yaml)，即可翻译成繁体中文（台湾）。
+- **已删除的翻译器：** `nllb`、`jparacrawl`、`mbart50`、`qwen2`、`m2m100_hf`（包括有 `_big` 的版本），以及小型的 `m2m100`。请改用 `custom_openai` 搭配本地模型；没有运行本地模型时可用 `offline`。
 
 ## 📂 目录
 
@@ -59,7 +62,7 @@
     *   [API模式](#API模式)  
         *   [API 文档](#api-文档)  
     *   [config-help模式](#config-help-模式)  
-*   [参数及配置说明](#参数及配置说明)  
+*   [参数及配置](#参数及配置)  
     *   [推荐参数](#推荐参数)  
         *   [提升翻译质量的技巧](#提升翻译质量的技巧)  
     *   [命令行参数](#命令行参数)  
@@ -68,7 +71,7 @@
             *   [本地模式参数](#本地模式参数)  
             *   [WebSocket模式参数](#websocket模式参数)  
             *   [API模式参数](#api模式参数)  
-            *   [网页模式参数](#网页模式参数)  
+            *   [网页模式参数](#网页模式参数缺少一些基本参数仍有待添加)  
     *   [配置文件](#配置文件)  
         *   [渲染参数](#渲染参数)  
         *   [超分参数](#超分参数)  
@@ -192,7 +195,7 @@ $ python --version
 Python 3.13.16
 
 # 克隆本仓库
-$ git clone https://github.com/zyddnys/manga-image-translator.git
+$ git clone https://github.com/nbswords/manga-image-translator.git
 
 # 创建 venv (可选，但建议)
 $ python -m venv venv
@@ -331,7 +334,7 @@ $ python main.py --use-gpu
 # 网页demo服务地址为http://127.0.0.1:5003
 ```
 #### 新版UI
-[文档](../main/front/README_CN.md) 
+[文档](front/README_CN.md) 
 
 ### API模式
 ```bash
@@ -412,7 +415,7 @@ OCR：
 --pre-dict PRE_DICT            翻译前替换字典文件路径
 --post-dict POST_DICT          翻译后替换字典文件路径
 --kernel-size KERNEL_SIZE      设置文本擦除区域的卷积内核大小以完全清除文本残留
---context-size                 上<s>下</s>文页数（暂时仅对openaitranslator有效）
+--context-size                 作为上文提供给翻译器的页数（默认：0），对 chatgpt、chatgpt_2stage 和 custom_openai 有效
 ```
 #### 附加参数
 ##### 本地模式参数
@@ -778,6 +781,9 @@ shared              以 API 模式运行
         "atlascloud",
         "api_route",
         "custom_openai",
+        "gemini",
+        "gemini_2stage",
+        "chatgpt_2stage",
         "offline",
         "sugoi",
         "m2m100_big"
@@ -1128,12 +1134,13 @@ FIL: 菲律宾语（他加禄语）
 | atlascloud    | ✔️      |         | 需要 `ATLASCLOUD_API_KEY`                        |  
 | api_route | ✔️ | | 需要 `API_ROUTE_API_KEY`，服务：[API Route](https://api-route.com) |
 | gemini        | ✔️      |         | 需要 `GEMINI_API_KEY`                            |  
-| papago        |         |         |                                                          |  
+| gemini_2stage | ✔️ | | Together AI 修正 OCR，Gemini 负责翻译，需要 `TOGETHER_API_KEY` 和 `GEMINI_API_KEY` |
+| papago        |         |         | 不需要密钥，使用 Papago 网站，最适合韩语 |
 | sakura        |         |         | 需要 `SAKURA_API_BASE`                               |  
 | custom_openai |         |         | 需要 `CUSTOM_OPENAI_API_BASE` `CUSTOM_OPENAI_MODEL` |  
 | offline       |         | ✔️      | 为语言选择最合适的离线翻译器    |  
 | sugoi         |         | ✔️      | Sugoi V4.0 模型                                        |  
-| m2m100_big    |         | ✔️      | 支持多语言翻译的M2M100模型                               |  
+| m2m100_big    |         | ✔️      | 支持多语言翻译的 M2M100 1.2B 模型，可在 CPU 或 NVIDIA GPU 上运行 |
 | none          |         | ✔️      | 翻译为空文本                                 |  
 | original      |         | ✔️      | 保留原始文本                                      |  
 

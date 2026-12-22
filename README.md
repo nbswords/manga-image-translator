@@ -9,7 +9,7 @@ Last Updated: 2025/05/10
 
 
 > One-click translation of text in various images\
-> [中文说明](README_CN.md) | [Changelog](docs/CHANGELOG_CN.md) \
+> [中文说明](README_CN.md) | [Changelog](docs/CHANGELOG.md) \
 > Welcome to join our Discord <https://discord.gg/Ak8APNy4vb>
 
 This project aims to translate images that are unlikely to be professionally translated, such as comics/images on various group chats and image boards, making it possible for Japanese novices like me to understand the content.
@@ -36,6 +36,9 @@ On Windows, double-click `start.bat` and pick what to start. Its menu opens the 
 - **Port:** the server uses 5003 by default. For the web UI, the Windows environment variable `MT_SERVER_URL` names a server at another address.
 - **Settings:** copy [`examples/Example.env`](examples/Example.env) to `.env` in the project folder and fill in your keys. It lists every setting with its default.
 - **Ollama:** set `CUSTOM_OPENAI_MODEL` to your model and `DEFAULT_TRANSLATOR` to `custom_openai`. The server launcher warns when Ollama or the model is missing.
+- **Earlier pages as context:** the ComicRead launcher gives `custom_openai` the previous page, to help keep names and tone consistent. Use `--context-size` to change how many pages.
+- **Prompt for Japanese doujinshi:** set `CUSTOM_OPENAI_GPT_CONFIG` to [`examples/gpt_config-doujin-cht.yaml`](examples/gpt_config-doujin-cht.yaml) for Traditional Chinese (Taiwan).
+- **Removed translators:** `nllb`, `jparacrawl`, `mbart50`, `qwen2`, `m2m100_hf`, any `_big` versions of these, and the small `m2m100` are gone. Use `custom_openai` with a local model instead, or `offline` when none is running.
 
 ## 📂 Directory
 
@@ -60,7 +63,7 @@ On Windows, double-click `start.bat` and pick what to start. Its menu opens the 
     *   [API Mode](#api-mode)
         *   [API Documentation](#api-documentation)
     *   [Config-help Mode](#config-help-mode)
-*   [Option and Configuration](#option-and-configuration)
+*   [Option and Configuration](#options-and-configuration-description)
     *   [Recommended Options](#recommended-options)
         *   [Tips to Improve Translation Quality](#tips-to-improve-translation-quality)
     *   [Command Line Options](#command-line-options)
@@ -199,7 +202,7 @@ $ python --version
 Python 3.13.16
 
 # Clone this repository
-$ git clone https://github.com/zyddnys/manga-image-translator.git
+$ git clone https://github.com/nbswords/manga-image-translator.git
 
 # Create a venv (optional, but recommended)
 $ python -m venv venv
@@ -338,7 +341,7 @@ $ python main.py --use-gpu
 # The web demo service address is http://127.0.0.1:5003
 ```
 #### New UI
-[Documentation](../main/front/README.md)
+[Documentation](front/README.md)
 
 ### API Mode
 ```bash
@@ -419,7 +422,7 @@ Colorizer: **mc2**
 --pre-dict PRE_DICT            Path to the pre-translation replacement dictionary file
 --post-dict POST_DICT          Path to the post-translation replacement dictionary file
 --kernel-size KERNEL_SIZE      Set the kernel size for the convolution of text erasure area to completely clear residual text
---context-size                 Pages of context are needed for translating the current page. currently, this only applies to openaitranslator. 
+--context-size                 Number of earlier pages given to the translator as context (default: 0). Used by chatgpt, chatgpt_2stage and custom_openai.
 ```
 #### Additional Options
 ##### Local Mode Options
@@ -785,6 +788,9 @@ An example config file can be found in example/config-example.json
         "atlascloud",
         "api_route",
         "custom_openai",
+        "gemini",
+        "gemini_2stage",
+        "chatgpt_2stage",
         "offline",
         "sugoi",
         "m2m100_big"
@@ -1137,12 +1143,13 @@ FIL: Filipino (Tagalog)
 | atlascloud | ✔️ | | Requires `ATLASCLOUD_API_KEY` |
 | api_route | ✔️ | | Requires `API_ROUTE_API_KEY`; service: [API Route](https://api-route.com) |
 | gemini | ✔️ | | Requires `GEMINI_API_KEY` |
-| papago | | | |
+| gemini_2stage | ✔️ | | Together AI corrects the OCR and Gemini translates; requires `TOGETHER_API_KEY` and `GEMINI_API_KEY` |
+| papago | | | No key needed. Uses the Papago website; best for Korean |
 | sakura | | | Requires `SAKURA_API_BASE` |
 | custom_openai | | | Requires `CUSTOM_OPENAI_API_BASE` `CUSTOM_OPENAI_MODEL` |
 | offline | | ✔️ | Use the most suitable offline translator for the language|
 | sugoi | | ✔️ | Sugoi V4.0 model |
-| m2m100_big | | ✔️ | Multilingual M2M100 1.2B model (requires NVIDIA/ctranslate2) |
+| m2m100_big | | ✔️ | Multilingual M2M100 1.2B model; runs on the CPU or an NVIDIA GPU |
 | none | | ✔️ | Translate to empty text |
 | original | | ✔️ | Keep original text |
 

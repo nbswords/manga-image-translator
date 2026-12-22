@@ -295,3 +295,6 @@ These additions bring the root to 28 entries instead of 26, and also change a fe
 - **`.python-version`** pins 3.12. With `managed = false` alone, `uv run` keeps `.venv` but skips it when the user's own uv setting asks for another Python.
 - **ComicRead errors:** failed requests print their reason, `DEFAULT_TRANSLATOR` covers requests that name none, and the page-level
   language check accepts Traditional Chinese, which langid cannot tell from Simplified.
+- **Old offline translators removed:** you later decided to drop ten models released before 2026, so "every feature kept" no longer covers them.
+  `offline`, `sugoi` and `m2m100_big` stay, because the defaults and the tests depend on them.
+- **Papago repaired:** `test_online_translators` no longer fails as described above. Services without a key are skipped with the reason.
