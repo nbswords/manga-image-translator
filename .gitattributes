@@ -1,0 +1,3 @@
+# Bash rejects CRLF scripts and cmd misreads LF ones, whatever core.autocrlf says.
+*.sh text eol=lf
+*.bat text eol=crlf
