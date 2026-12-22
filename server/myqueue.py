@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from fastapi.requests import Request
 
 from manga_translator import Config
+from manga_translator.mode.share import log_failure
 from server.instance import executor_instances
 from server.sent_data_internal import NotifyType
 
@@ -148,6 +149,7 @@ async def wait_in_queue(task: QueueElement | BatchQueueElement, notify: NotifyTy
                     return result
 
             except Exception as e:
+                log_failure('Sending a page to the translator', e)
                 # 确保实例被释放
                 await executor_instances.free_executor(instance)
 

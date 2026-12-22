@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from fastapi.responses import StreamingResponse
 
 from manga_translator import Config
+from manga_translator.mode.share import log_failure
 from server.default_translator import use_default_translator
 from server.myqueue import task_queue, wait_in_queue, QueueElement, BatchQueueElement
 from server.streaming import notify, stream
@@ -48,6 +49,7 @@ async def to_pil_image(image: Union[str, bytes]) -> Image.Image:
                 image = Image.open(io.BytesIO(response.content))
                 return image
     except Exception as e:
+        log_failure('Reading an image', e)
         raise HTTPException(status_code=422, detail=str(e))
 
 

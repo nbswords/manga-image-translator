@@ -9,7 +9,7 @@ import pytest
 import server.default_translator as default_translator
 from manga_translator import Config
 from manga_translator.config import Translator
-from server.default_translator import use_default_translator
+from server.default_translator import read_default_translator, use_default_translator
 
 SERVER_PAGE = Path(__file__).parent.parent / 'server' / 'index.html'
 
@@ -28,13 +28,19 @@ def translator_used_for(request_json):
     ('{"translator": {"selective_translation": "nllb:ENG"}}', Translator.sugoi),
 ])
 def test_default_fills_in_only_when_the_request_names_no_translator(monkeypatch, request_json, used):
-    monkeypatch.setattr(default_translator, 'DEFAULT_TRANSLATOR', 'custom_openai')
+    monkeypatch.setattr(default_translator, 'DEFAULT_TRANSLATOR', Translator.custom_openai)
     assert translator_used_for(request_json) == used
 
 
 def test_without_a_server_default_requests_stay_as_they_are(monkeypatch):
-    monkeypatch.setattr(default_translator, 'DEFAULT_TRANSLATOR', '')
+    monkeypatch.setattr(default_translator, 'DEFAULT_TRANSLATOR', None)
     assert translator_used_for('{}') == Config().translator.translator
+
+
+def test_misspelt_default_is_refused_by_name_when_the_server_starts():
+    with pytest.raises(ValueError, match='DEFAULT_TRANSLATOR.*custom-openai'):
+        read_default_translator('custom-openai')
+    assert read_default_translator('') is None
 
 
 def test_first_translator_offered_to_comicread_needs_no_api_key():

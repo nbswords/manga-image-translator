@@ -39,9 +39,9 @@ class RestrictedUnpickler(pickle.Unpickler):
 def restricted_loads(data: bytes):
     return RestrictedUnpickler(io.BytesIO(data)).load()
 
-def log_failure(method_name: str, error: Exception) -> None:
+def log_failure(action: str, error: Exception) -> None:
     """Prints the reason: clients such as ComicRead show every failed request as an upload error."""
-    logger.error(f'{method_name} failed: {type(error).__name__}: {error}')
+    logger.error(f'{action} failed: {type(error).__name__}: {error}')
 
 class MethodCall(BaseModel):
     method_name: str
