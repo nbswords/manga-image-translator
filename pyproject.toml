@@ -28,3 +28,8 @@ addopts = "-ra -v -p no:faulthandler"
 minversion = "6.0"
 testpaths = ["test"]
 pythonpath = ["."]
+
+# The dependencies are in requirements.txt, not in [project], so a managed `uv run` would
+# sync .venv to an empty list and uninstall everything.
+[tool.uv]
+managed = false
