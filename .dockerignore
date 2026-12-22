@@ -8,4 +8,7 @@ ocrs
 models/*
 test/testdata/bboxes
 /venv
+.venv
+.env
+**/node_modules
 .git
