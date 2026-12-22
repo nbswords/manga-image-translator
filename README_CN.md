@@ -9,7 +9,7 @@
 
 
 > 一键翻译各类图片内文字\
-> [English](README.md) | [更新日志](CHANGELOG_CN.md) \
+> [English](README.md) | [更新日志](docs/CHANGELOG_CN.md) \
 > 欢迎加入我们的 Discord <https://discord.gg/Ak8APNy4vb>
 
 本项目旨在翻译那些不太可能有人专门翻译的图片，例如各种群聊、图站上的漫画/图片，让像我这样的日语小白也能大致理解图片内容。\

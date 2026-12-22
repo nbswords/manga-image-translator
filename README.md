@@ -9,7 +9,7 @@ Last Updated: 2025/05/10
 
 
 > One-click translation of text in various images\
-> [中文说明](README_CN.md) | [Changelog](CHANGELOG_CN.md) \
+> [中文说明](README_CN.md) | [Changelog](docs/CHANGELOG_CN.md) \
 > Welcome to join our Discord <https://discord.gg/Ak8APNy4vb>
 
 This project aims to translate images that are unlikely to be professionally translated, such as comics/images on various group chats and image boards, making it possible for Japanese novices like me to understand the content.
