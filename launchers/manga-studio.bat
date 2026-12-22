@@ -10,7 +10,7 @@ call "%~dp0find-python.bat" || exit /b 1
 pushd "%PROJECT_ROOT%"
 
 REM Normal mode has no window to show an import error in, so check here first.
-"%PYTHON%" -c "import PySide6.QtWidgets" 2>nul || goto MISSING_PYSIDE6
+"%PYTHON%" -c "import PySide6.QtWidgets" 2>nul || call :INSTALL_PYSIDE6 || exit /b 1
 
 :MENU
 cls
@@ -50,13 +50,16 @@ echo [DEBUG] Script has finished or was stopped.
 pause
 GOTO END
 
-:MISSING_PYSIDE6
-echo Manga Studio needs PySide6. Install it by running this command in "%PROJECT_ROOT%":
+:END
+exit
+
+:INSTALL_PYSIDE6
+echo Manga Studio needs PySide6. This command in "%PROJECT_ROOT%" installs it:
 echo.
 echo   uv pip install -r requirements\manga-studio.txt
 echo.
+call "%~dp0confirm-install.bat" uv || exit /b 1
+uv pip install --python "%PYTHON%" -r requirements\manga-studio.txt && exit /b 0
+echo The installation failed. The messages above say why.
 pause
 exit /b 1
-
-:END
-exit

@@ -22,7 +22,7 @@
 
 ## 本 fork 说明
 
-所有程序都从 [`launchers/`](launchers) 启动：
+在 Windows 上双击 `start.bat`，然后选择要启动的程序。菜单会打开以下启动脚本，它们也可以单独运行：
 
 | 启动脚本 | 启动内容 |
 | :--- | :--- |
@@ -31,10 +31,11 @@
 | `launchers\web-ui.bat` | [网页 UI](front/README_CN.md)，地址为 <http://localhost:5173>；如果服务器没有运行，也会一并启动 |
 | `launchers\cli.bat`、`launchers/cli.sh` | 命令行，启动前会先执行 `git pull` |
 
-- **Python 环境：** 启动脚本先使用项目文件夹中的 `.venv`，其次是 `venv`。如果两者都不存在，Windows 启动脚本会显示创建环境的命令。
-- **额外依赖：** Manga Studio 需要执行 `uv pip install -r requirements/manga-studio.txt`，网页 UI 需要在 `front/` 中执行 `npm ci`。
+- **Python 环境：** 启动脚本先使用项目文件夹中的 `.venv`，其次是 `venv`。如果两者都不存在，Windows 启动脚本会询问是否创建。
+- **额外依赖：** Manga Studio 需要执行 `uv pip install -r requirements/manga-studio.txt`，网页 UI 需要在 `front/` 中执行 `npm ci`。它们的启动脚本会询问是否安装。
 - **端口：** 服务器默认使用 5003。网页 UI 可以用 `MT_SERVER_URL` 指定其他地址的服务器。
 - **设置：** 将 [`examples/Example.env`](examples/Example.env) 复制为项目文件夹中的 `.env`，然后填写密钥。其中列出了所有设置及其默认值。
+- **Ollama：** 将 `CUSTOM_OPENAI_MODEL` 设为你的模型，并将 `DEFAULT_TRANSLATOR` 设为 `custom_openai`。如果 Ollama 没有运行或模型未安装，服务器启动脚本会给出提示。
 
 ## 📂 目录
 

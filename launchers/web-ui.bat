@@ -1,26 +1,36 @@
 @echo off
-rem Starts the web UI, and the translation server too if none is running.
+rem Starts the web UI and opens it in the browser, with the translation server too if none is running.
 rem Set MT_SERVER_URL to use a server at another address instead.
 setlocal
 call "%~dp0find-python.bat" || exit /b 1
 pushd "%PROJECT_ROOT%"
 
-if not exist front\node_modules goto missing_packages
+if not exist front\node_modules call :install_packages || exit /b 1
 if not defined MT_SERVER_URL call :start_server_unless_running
 
 cd front
-call npm run dev
-exit /b %errorlevel%
+call npm run dev -- --open || pause
+exit /b
 
 :start_server_unless_running
 "%PYTHON%" -c "import socket; socket.create_connection(('127.0.0.1', 5003), timeout=2).close()" 2>nul
 if errorlevel 1 start "Translation server" launchers\comicread-server.bat
-exit /b
+exit /b 0
 
-:missing_packages
-echo The web UI's packages are not installed. Install them by running this command in "%PROJECT_ROOT%\front":
+:install_packages
+echo The web UI's packages are not installed. This command in "%PROJECT_ROOT%\front" installs them:
 echo.
 echo   npm ci
 echo.
+call "%~dp0confirm-install.bat" npm || exit /b 1
+pushd front
+call npm ci
+if errorlevel 1 goto install_failed
+popd
+exit /b 0
+
+:install_failed
+popd
+echo The installation failed. The messages above say why.
 pause
 exit /b 1
