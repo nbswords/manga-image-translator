@@ -2705,7 +2705,10 @@ class MangaTranslator:
             confidence = -9999
         
         # 检查检测出的语言是否为目标语言
-        is_target_lang = (detected_language == target_lang.upper())
+        # langid只能识别出中文，无法区分简繁体，因此两者都视为CHS
+        # langid only detects Chinese, not its script, so both scripts count as its one Chinese code
+        expected_language = 'CHS' if target_lang.upper() == 'CHT' else target_lang.upper()
+        is_target_lang = (detected_language == expected_language)
         
         # logger.info(f'Target language check: Detected language "{detected_language}" using py3langid (confidence: {confidence:.3f})')
         # logger.info(f'Target language check: Target is "{target_lang.upper()}"')
