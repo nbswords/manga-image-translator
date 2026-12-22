@@ -6,8 +6,6 @@ services:
     command: server/main.py --verbose --start-instance --host=0.0.0.0 --port=5003 --use-gpu
     volumes:
       - ./../result:/app/result
-      - ./../server/main.py:/app/server/main.py
-      - ./../server/instance.py:/app/server/instance.py      
     ports:
       - 5003:5003
     ipc: host

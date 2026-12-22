@@ -211,6 +211,8 @@ $ pip install -r requirements.txt
 此 Docker 镜像包含项目所需的所有依赖项和模型。
 请注意，此镜像相当大（约 15GB）。
 
+已发布的镜像运行的是上游代码。要在 Docker 中运行本 fork 的代码，请[在本地构建镜像](#本地构建)。
+
 #### 运行 Web 服务器
 
 可以使用以下命令启动 Web 服务器 (CPU)：
@@ -223,9 +225,7 @@ docker run \
   --ipc=host \
   --entrypoint python \
   --rm \
-  -v /demo/doc/../../result:/app/result \
-  -v /demo/doc/../../server/main.py:/app/server/main.py \
-  -v /demo/doc/../../server/instance.py:/app/server/instance.py \
+  -v "$(pwd)/result:/app/result" \
   -e OPENAI_API_KEY='' \
   -e OPENAI_API_BASE='' \
   zyddnys/manga-image-translator:main \
@@ -256,9 +256,7 @@ docker run \
   --gpus all \
   --entrypoint python \
   --rm \
-  -v /demo/doc/../../result:/app/result \
-  -v /demo/doc/../../server/main.py:/app/server/main.py \
-  -v /demo/doc/../../server/instance.py:/app/server/instance.py \
+  -v "$(pwd)/result:/app/result" \
   -e OPENAI_API_KEY='' \
   -e OPENAI_API_BASE='' \
   -e OPENAI_HTTP_PROXY='' \

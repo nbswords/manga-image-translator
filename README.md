@@ -218,6 +218,8 @@ This project supports Docker, with the image being `zyddnys/manga-image-translat
 This Docker image contains all the dependencies and models required for the project.
 Please note that this image is quite large (~15GB).
 
+The published image runs upstream's code. To run this fork's code in Docker, [build the image locally](#build-locally).
+
 #### Run Web Server
 
 You can start the Web Server (CPU) using the following command:
@@ -230,9 +232,7 @@ docker run \
   --ipc=host \
   --entrypoint python \
   --rm \
-  -v /demo/doc/../../result:/app/result \
-  -v /demo/doc/../../server/main.py:/app/server/main.py \
-  -v /demo/doc/../../server/instance.py:/app/server/instance.py \
+  -v "$(pwd)/result:/app/result" \
   -e OPENAI_API_KEY='' \
   -e OPENAI_API_BASE='' \
   zyddnys/manga-image-translator:main \
@@ -263,9 +263,7 @@ docker run \
   --gpus all \
   --entrypoint python \
   --rm \
-  -v /demo/doc/../../result:/app/result \
-  -v /demo/doc/../../server/main.py:/app/server/main.py \
-  -v /demo/doc/../../server/instance.py:/app/server/instance.py \
+  -v "$(pwd)/result:/app/result" \
   -e OPENAI_API_KEY='' \
   -e OPENAI_API_BASE='' \
   -e OPENAI_HTTP_PROXY='' \
