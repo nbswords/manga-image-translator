@@ -1240,6 +1240,7 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `CUSTOM_OPENAI_REASONING_EFFORT`       | Reasoning effort sent with every custom OpenAI request                                    | `''`                               | Example: `none` turns off thinking for models such as Gemma 4 in Ollama; empty sends nothing              |
 | `CUSTOM_OPENAI_GPT_CONFIG`             | Prompt config used when a request brings no `gpt_config` of its own                       | `''`                               | Example: `examples/gpt_config-example.yaml`                                                               |
 | `WS_SECRET` | Secret sent as the `x-secret` header in WebSocket mode | `''` | |
+| `DEFAULT_TRANSLATOR`                   | Translator the web server uses when a request names none, as ComicRead does after losing its setting | `''`       | Example: `custom_openai`. Empty keeps the built-in default (`sugoi`)                                      |
 
 **Instructions for use:**
 

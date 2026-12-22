@@ -884,8 +884,10 @@
         detectionResolution: "1536",
         textDetector: "default",
         renderTextDirection: "auto",
-        translator: "youdao",
+        translator: "custom_openai",
+        // ComicRead falls back to the first entry when it loses its setting, so that one must need no API key.
         validTranslators: [
+          "custom_openai",
           "youdao",
           "baidu",
           "deepl",
@@ -897,7 +899,6 @@
           "deepseek",
           "groq",
           "gemini",
-          "custom_openai",
           "nllb",
           "nllb_big",
           "sugoi",

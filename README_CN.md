@@ -1227,6 +1227,7 @@ SAKURA_DICT_PATH=PATH_TO_YOUR_FILE
 | `CUSTOM_OPENAI_REASONING_EFFORT` | 每次自定义 OpenAI 请求附带的推理强度                                | `''`                                 | 例如：`none` 可在 Ollama 中关闭 Gemma 4 等模型的思考；留空则不发送                                       |  
 | `CUSTOM_OPENAI_GPT_CONFIG`    | 请求未自带 `gpt_config` 时使用的提示词配置                               | `''`                                 | 例如：`examples/gpt_config-example.yaml`                                                              |
 | `WS_SECRET` | WebSocket 模式中作为 `x-secret` 请求头发送的密钥 | `''` | |
+| `DEFAULT_TRANSLATOR`          | 请求未指定翻译器时，网页服务器使用的翻译器（ComicRead 丢失设置后会出现这种请求） | `''`       | 例如：`custom_openai`。留空则使用内置默认值（`sugoi`）                                                 |
 
 
 **使用说明：**

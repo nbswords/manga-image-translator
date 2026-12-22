@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from fastapi.responses import StreamingResponse
 
 from manga_translator import Config
+from server.default_translator import use_default_translator
 from server.myqueue import task_queue, wait_in_queue, QueueElement, BatchQueueElement
 from server.streaming import notify, stream
 
@@ -51,6 +52,7 @@ async def to_pil_image(image: Union[str, bytes]) -> Image.Image:
 
 
 async def get_ctx(req: Request, config: Config, image: str|bytes):
+    use_default_translator(config)
     image = await to_pil_image(image)
 
     task = QueueElement(req, image, config, 0)
@@ -59,6 +61,7 @@ async def get_ctx(req: Request, config: Config, image: str|bytes):
     return await wait_in_queue(task, None)
 
 async def while_streaming(req: Request, transform, config: Config, image: bytes | str):
+    use_default_translator(config)
     image = await to_pil_image(image)
 
     task = QueueElement(req, image, config, 0)
@@ -74,6 +77,7 @@ async def while_streaming(req: Request, transform, config: Config, image: bytes 
 
 async def get_batch_ctx(req: Request, config: Config, images: list[str|bytes], batch_size: int = 4):
     """Process batch translation request"""
+    use_default_translator(config)
     # Convert images to PIL Image objects
     pil_images = []
     for img in images:
