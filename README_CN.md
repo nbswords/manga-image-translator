@@ -20,8 +20,25 @@
 **注意：本项目仍处于早期开发阶段，存在许多不足，我们需要您的帮助来完善它！**
 
 
+## 本 fork 说明
+
+所有程序都从 [`launchers/`](launchers) 启动：
+
+| 启动脚本 | 启动内容 |
+| :--- | :--- |
+| `launchers\comicread-server.bat` | 供 ComicRead 使用的翻译服务器，端口 5003 |
+| `launchers\manga-studio.bat` | 桌面应用 [Manga Studio](MangaStudio_Data/README.md) |
+| `launchers\web-ui.bat` | [网页 UI](front/README_CN.md)，地址为 <http://localhost:5173>；如果服务器没有运行，也会一并启动 |
+| `launchers\cli.bat`、`launchers/cli.sh` | 命令行，启动前会先执行 `git pull` |
+
+- **Python 环境：** 启动脚本先使用项目文件夹中的 `.venv`，其次是 `venv`。如果两者都不存在，Windows 启动脚本会显示创建环境的命令。
+- **额外依赖：** Manga Studio 需要执行 `uv pip install -r requirements/manga-studio.txt`，网页 UI 需要在 `front/` 中执行 `npm ci`。
+- **端口：** 服务器默认使用 5003。网页 UI 可以用 `MT_SERVER_URL` 指定其他地址的服务器。
+- **设置：** 将 [`examples/Example.env`](examples/Example.env) 复制为项目文件夹中的 `.env`，然后填写密钥。其中列出了所有设置及其默认值。
+
 ## 📂 目录
 
+*   [本 fork 说明](#本-fork-说明)  
 *   [效果图](#效果图)  
 *   [在线版](#在线版)  
 *   [安装](#安装)

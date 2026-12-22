@@ -20,8 +20,25 @@ This project is v2 of [Qiú wén zhuǎn yì zhì](https://github.com/PatchyVideo
 **Note: This project is still in the early stages of development and has many shortcomings. We need your help to improve it!**
 
 
+## This fork
+
+Start everything from [`launchers/`](launchers):
+
+| Launcher | Starts |
+| :--- | :--- |
+| `launchers\comicread-server.bat` | The translation server for ComicRead, on port 5003 |
+| `launchers\manga-studio.bat` | [Manga Studio](MangaStudio_Data/README.md), the desktop app |
+| `launchers\web-ui.bat` | The [web UI](front/README.md) at <http://localhost:5173>, and the server too if none is running |
+| `launchers\cli.bat`, `launchers/cli.sh` | The command line, after a `git pull` |
+
+- **Python environment:** the launchers use `.venv` in the project folder, then `venv`. If neither exists, the Windows launchers show the commands that create one.
+- **Extra packages:** Manga Studio needs `uv pip install -r requirements/manga-studio.txt`, and the web UI needs `npm ci` in `front/`.
+- **Port:** the server uses 5003 by default. For the web UI, `MT_SERVER_URL` names a server at another address.
+- **Settings:** copy [`examples/Example.env`](examples/Example.env) to `.env` in the project folder and fill in your keys. It lists every setting with its default.
+
 ## 📂 Directory
 
+*   [This Fork](#this-fork)
 *   [Showcase](#showcase)
 *   [Online Version](#online-version)
 *   [Rust Version](#rust-version)
