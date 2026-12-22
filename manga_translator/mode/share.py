@@ -11,6 +11,9 @@ from pydantic import BaseModel
 from starlette.responses import StreamingResponse
 
 from manga_translator import MangaTranslator
+from manga_translator.utils.log import get_logger
+
+logger = get_logger('shared')
 
 SAFE_PICKLE_MODULES = frozenset({
     'builtins',
@@ -35,6 +38,10 @@ class RestrictedUnpickler(pickle.Unpickler):
 
 def restricted_loads(data: bytes):
     return RestrictedUnpickler(io.BytesIO(data)).load()
+
+def log_failure(method_name: str, error: Exception) -> None:
+    """Prints the reason: clients such as ComicRead show every failed request as an upload error."""
+    logger.error(f'{method_name} failed: {type(error).__name__}: {error}')
 
 class MethodCall(BaseModel):
     method_name: str
@@ -101,6 +108,7 @@ class MangaShare:
             encoded_result = b'\x00' + len(result_bytes).to_bytes(4, 'big') + result_bytes
             await self.progress_queue.put(encoded_result)
         except Exception as e:
+            log_failure(method.__name__, e)
             err_bytes = str(e).encode("utf-8")
             encoded_result = b'\x02' + len(err_bytes).to_bytes(4, 'big') + err_bytes
             await self.progress_queue.put(encoded_result)
@@ -151,6 +159,7 @@ class MangaShare:
                 return Response(content=result_bytes, media_type="application/octet-stream")
             except Exception as e:
                 self.lock.release()
+                log_failure(method_name, e)
                 raise HTTPException(status_code=500, detail=str(e))
 
         @app.post("/execute/{method_name}")
