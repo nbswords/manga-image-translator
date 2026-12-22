@@ -14,13 +14,13 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 # --- Path Configuration ---
 # This is crucial for the modular structure to work correctly.
-# It ensures that Python can find the 'app' module inside the 'MangaStudio_Data' directory.
+# It ensures that Python can find the 'app' module next to this script.
 
-# Get the absolute path of the directory where this script is located (the project root)
+# Get the absolute path of the directory where this script is located ('MangaStudio_Data')
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Define the path to the directory containing our application source code
-APP_SOURCE_DIR = os.path.join(BASE_DIR, "MangaStudio_Data")
+APP_SOURCE_DIR = BASE_DIR
 
 # Add the source directory to the Python system path.
 # This allows us to use `from app.ui.main_window import ...`

@@ -5,8 +5,12 @@ REM ==              MANGA TRANSLATION STUDIO - LAUNCHER              ==
 REM ==                                                             ==
 REM =================================================================
 
-REM Set the working directory to this script's location.
-cd /d "%~dp0"
+setlocal
+call "%~dp0find-python.bat" || exit /b 1
+pushd "%PROJECT_ROOT%"
+
+REM Normal mode has no window to show an import error in, so check here first.
+"%PYTHON%" -c "import PySide6.QtWidgets" 2>nul || goto MISSING_PYSIDE6
 
 :MENU
 cls
@@ -34,17 +38,25 @@ IF ERRORLEVEL 1 GOTO NORMAL_MODE
 
 :NORMAL_MODE
 echo [INFO] Launching in Normal (Silent) Mode...
-start "" ".\venv\Scripts\pythonw.exe" MangaStudioMain.py
+start "" "%PYTHONW%" MangaStudio_Data\MangaStudioMain.py
 GOTO END
 
 :DEBUG_MODE
 echo [INFO] Launching in Debug (Console) Mode...
 echo -----------------------------------------------------------------
-.\venv\Scripts\python.exe MangaStudioMain.py
+"%PYTHON%" MangaStudio_Data\MangaStudioMain.py
 echo -----------------------------------------------------------------
 echo [DEBUG] Script has finished or was stopped.
 pause
 GOTO END
+
+:MISSING_PYSIDE6
+echo Manga Studio needs PySide6. Install it by running this command in "%PROJECT_ROOT%":
+echo.
+echo   uv pip install -r requirements\manga-studio.txt
+echo.
+pause
+exit /b 1
 
 :END
 exit

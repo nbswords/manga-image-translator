@@ -36,20 +36,17 @@ This GUI provides a user-friendly studio environment to manage, configure, and r
 
 1.  **Backend Project:** This GUI requires the original `manga-image-translator` project. Please follow the setup instructions from the [official repository](https://github.com/zyddnys/manga-image-translator) first. This will install the core dependencies like `torch`.
 
-2.  **Python Libraries for the GUI:** This user interface requires two additional libraries. Ensure they are installed in your activated virtual environment:
+2.  **Python Libraries for the GUI:** This user interface requires one additional library, PySide6. Install it into the project's environment (`.venv` or `venv`) from the **root directory**:
     ```bash
-    pip install PySide6 Pillow
+    uv pip install -r requirements/manga-studio.txt
     ```
-    *   **PySide6:** The core framework for the user interface.
-    *   **Pillow:** Used for image processing tasks, such as reading image dimensions for the smart colorization feature.
 
 ## 🚀 How to Install
 
-1.  Place the `MangaStudioMain.py` file and the entire `MangaStudio_Data` folder into the **root directory** of your cloned `manga-image-translator` project.
-2.  Make sure your Python virtual environment (`venv`) is activated.
-3.  Run the application from the root directory:
+1.  On Windows, run `launchers\manga-studio.bat`. It finds the project's `.venv` or `venv` by itself.
+2.  On other systems, activate the virtual environment and run the application from the **root directory**:
     ```bash
-    python MangaStudioMain.py
+    python MangaStudio_Data/MangaStudioMain.py
     ```
 
 ## 📁 Project Structure
@@ -59,10 +56,14 @@ The GUI's core files are self-contained within the `MangaStudio_Data` directory 
 ```
 manga-image-translator/ (Project Root)
 |
-|-- MangaStudioMain.py       # <-- Main executable to run the UI
-|-- MangaStudioMainRun.py    # <-- Run
+|-- launchers/
+|   |-- manga-studio.bat     # <-- Starts the UI on Windows
+|
+|-- requirements/
+|   |-- manga-studio.txt     # The UI's extra library
 |
 |-- MangaStudio_Data/
+|   |-- MangaStudioMain.py   # <-- Main program of the UI
 |   |-- app/                 # Core application logic and UI window
 |   |-- dicts/               # Folder for pre/post-translation dictionaries
 |   |-- fonts/               # Place custom .ttf/.otf fonts here

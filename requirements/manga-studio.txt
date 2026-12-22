@@ -1,0 +1,2 @@
+# For Manga Studio (MangaStudio_Data), on top of requirements.txt.
+pyside6-essentials==6.12.1
