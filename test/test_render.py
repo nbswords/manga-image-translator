@@ -47,6 +47,8 @@ async def test_default_renderer():
 
     img_rendered = await dispatch_rendering(img, regions, hyphenate=False)
     save_result('default1.png', img_rendered, regions)
+    drawn = img_rendered.any(axis=2)
+    assert drawn[10:400, 10:200].any() and drawn[10:800, 410:900].any()
 
 
 ARABIC = 'مرحبا يا صديقي، هل أنت مستعد للمغامرة؟'

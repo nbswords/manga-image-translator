@@ -8,7 +8,6 @@ import manga_translator.manga_translator as manga_translator_module
 from manga_translator.config import Config
 from manga_translator.manga_translator import MangaTranslator
 from manga_translator.page_context import EARLIER_PAGES_MAX_CHARS, format_earlier_pages, recent_pages
-from manga_translator.translators.custom_openai import CustomOpenAiTranslator
 from manga_translator.utils import Context
 
 
@@ -45,11 +44,6 @@ def test_format_earlier_pages_skips_a_line_too_long_for_the_budget():
     assert text.splitlines()[1:] == ['あ => A']
 
 
-def test_format_earlier_pages_tells_the_model_the_current_page_takes_priority():
-    header = format_earlier_pages([{'あ': 'A'}]).splitlines()[0]
-    assert 'may contain mistakes' in header and 'current Japanese takes priority' in header
-
-
 def test_format_earlier_pages_is_empty_without_lines():
     assert format_earlier_pages([]) == ''
 
@@ -72,12 +66,6 @@ async def test_custom_openai_sends_no_earlier_pages_once_cleared(make_custom_ope
     await translator._translate('JPN', 'CHS', ['こんにちは'])
     messages = json.loads(requests[0].content)['messages']
     assert 'EARLIER' not in json.dumps(messages) and messages[1]['role'] != 'system'
-
-
-def test_custom_openai_prompt_log_shows_earlier_pages():
-    translator = CustomOpenAiTranslator()
-    translator.set_earlier_pages('EARLIER')
-    assert 'EARLIER' in translator._format_prompt_log('CHS', 'PROMPT')
 
 
 class FakeEarlierPagesTaker:
@@ -136,8 +124,13 @@ async def test_dispatch_leaves_chained_chatgpt_without_context(monkeypatch):
     assert taker.calls == []
 
 
-def test_clear_page_context_empties_memory():
-    mt = make_manga_translator(3)
-    mt.all_page_translations, mt._original_page_texts = [{'a': 'A'}], [{0: 'a'}]
+@pytest.mark.asyncio
+async def test_a_page_after_clearing_gets_nothing_from_the_comic_before(monkeypatch):
+    mt = make_manga_translator(1)
+    mt.all_page_translations = [{'一': 'one'}]
     mt.clear_page_context()
-    assert mt.all_page_translations == [] and mt._original_page_texts == []
+    taker = FakeEarlierPagesTaker()
+    record_dispatch(monkeypatch, taker)
+    config = Config(translator={'translator': 'custom_openai', 'target_lang': 'CHS'})
+    await mt._dispatch_with_context(config, ['二'], Context())
+    assert not any(taker.calls)

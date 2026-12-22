@@ -1,5 +1,6 @@
 """A failed request says why in the server window, whichever of the two processes it failed in."""
 
+import asyncio
 import io
 import logging
 import pickle
@@ -44,7 +45,6 @@ def client(monkeypatch):
     monkeypatch.setattr(share, 'MangaTranslator', FailingTranslator)
     monkeypatch.setattr(share.uvicorn, 'Server', CapturingServer)
 
-    import asyncio
     asyncio.run(share.MangaShare({'nonce': 'None'}).listen())
     return TestClient(apps[0])
 
