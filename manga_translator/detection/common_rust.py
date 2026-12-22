@@ -1,12 +1,14 @@
 import numpy as np
-from rusty_manga_image_translator import Session, PyPreprocessorOptions, PyDefaultOptions, PyImage
 
 from manga_translator.config import TranslatorConfig
 from manga_translator.utils import Quadrilateral
 
+# rusty_manga_image_translator prints an advertisement when it loads, so it is imported only where it is used.
+
 def get_session():
     """Gets onnx session"""
     if not hasattr(get_session, "_instance"):
+        from rusty_manga_image_translator import Session
         get_session._instance = Session(None)
     return get_session._instance
 
@@ -42,6 +44,7 @@ class RustDetector:
         '''
         Returns textblock list and text mask.
         '''
+        from rusty_manga_image_translator import PyPreprocessorOptions, PyDefaultOptions, PyImage
         o1 = PyPreprocessorOptions(invert, gamma_correct, rotate, auto_rotate)
         o2 = PyDefaultOptions(detect_size, unclip_ratio, text_threshold, box_threshold)
         img = PyImage.from_numpy(image)
