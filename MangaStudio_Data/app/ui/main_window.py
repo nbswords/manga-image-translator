@@ -33,6 +33,7 @@ from PIL import Image
 # Core non-UI imports remain the same
 from app.core.pipeline import Pipeline
 from app.core.config_loader import ConfigLoader
+from app.core.env_file import create_env_file_if_missing
 from app.core.constants import (
     LANGUAGES, TRANSLATOR_GROUPS, TRANSLATOR_CAPABILITIES, LOG_COLORS
 )
@@ -3041,49 +3042,8 @@ class TranslatorStudioApp(QMainWindow):
         env_path = os.path.join(self.project_base_dir, ".env")
         self.log("INFO", f"Managing .env file at: {env_path}")
 
-        # The list of API keys and related settings for the template
-        API_KEY_TEMPLATE = [
-            "# --- Baidu Translate ---",
-            "BAIDU_APP_ID=",
-            "BAIDU_SECRET_KEY=",
-            "\n# --- Youdao Translate ---",
-            "YOUDAO_APP_KEY=",
-            "YOUDAO_SECRET_KEY=",
-            "\n# --- DeepL Translate ---",
-            "DEEPL_AUTH_KEY=",
-            "\n# --- Caiyun Translate ---",
-            "CAIYUN_TOKEN=",
-            "\n# --- OpenAI (gpt-6-luna only) ---",
-            "OPENAI_API_KEY=",
-            "OPENAI_API_BASE=https://api.openai.com/v1",
-            "OPENAI_HTTP_PROXY=",
-            "OPENAI_GLOSSARY_PATH=./dict/mit_glossary.txt",
-            "\n# --- Groq ---",
-            "GROQ_API_KEY=",
-            "GROQ_MODEL=openai/gpt-oss-20b",
-            "\n# --- Gemini ---",
-            "GEMINI_API_KEY=",
-            "GEMINI_MODEL=gemini-1.5-flash",
-            "\n# --- DeepSeek ---",
-            "DEEPSEEK_API_KEY=",
-            "DEEPSEEK_MODEL=deepseek-chat",
-            "DEEPSEEK_API_BASE=https://api.deepseek.com",
-            "\n# --- Sakura Translator ---",
-            "SAKURA_API_BASE=http://127.0.0.1:8080/v1",
-            "SAKURA_DICT_PATH=./dict/sakura_dict.txt",
-            "\n# --- Custom OpenAI (Ollama, etc.) ---",
-            "CUSTOM_OPENAI_API_KEY=ollama",
-            "CUSTOM_OPENAI_MODEL=",
-            "CUSTOM_OPENAI_API_BASE=http://localhost:11434/v1",
-        ]
-
         try:
-            if not os.path.exists(env_path):
-                self.log("INFO", ".env file not found. Creating a new template...")
-                with open(env_path, 'w', encoding='utf-8') as f:
-                    f.write("# This file stores your secret API keys.\n")
-                    f.write("# Do NOT share this file with anyone.\n\n")
-                    f.write("\n".join(API_KEY_TEMPLATE))
+            create_env_file_if_missing(self.project_base_dir)
 
             # Open the file with the default system application
             if sys.platform == "win32":
