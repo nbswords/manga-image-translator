@@ -5,3 +5,4 @@ pushd "%PROJECT_ROOT%"
 
 git pull --quiet
 "%PYTHON%" -m manga_translator %*
+if errorlevel 1 (pause & exit /b 1)

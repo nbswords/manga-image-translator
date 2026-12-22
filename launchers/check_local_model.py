@@ -13,7 +13,7 @@ DEFAULT_API_BASE = 'http://localhost:11434/v1'
 def installed_models(api_base: str, api_key: str) -> set[str]:
     request = urllib.request.Request(f'{api_base}/models', headers={'Authorization': f'Bearer {api_key}'})
     with urllib.request.urlopen(request, timeout=3) as response:
-        return {model['id'] for model in json.load(response)['data']}
+        return {model['id'] for model in json.load(response)['data'] or []}
 
 
 def find_problem(api_base: str, model: str, api_key: str) -> Optional[str]:

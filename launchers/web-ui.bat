@@ -5,7 +5,8 @@ setlocal
 call "%~dp0find-python.bat" || exit /b 1
 pushd "%PROJECT_ROOT%"
 
-if not exist front\node_modules call :install_packages || exit /b 1
+rem npm writes this file last, so it is missing after an interrupted installation.
+if not exist front\node_modules\.package-lock.json call :install_packages || exit /b 1
 if not defined MT_SERVER_URL call :start_server_unless_running
 
 cd front
