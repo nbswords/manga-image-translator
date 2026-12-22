@@ -9,14 +9,6 @@ def url_decode(s):
     return s
 
 # Additional argparse types
-def path(string):
-    if not string:
-        return ''
-    s = url_decode(os.path.expanduser(string))
-    if not os.path.exists(s):
-        raise argparse.ArgumentTypeError(f'No such file or directory: "{string}"')
-    return s
-
 def file_path(string):
     if not string:
         return ''
@@ -24,14 +16,6 @@ def file_path(string):
     if not os.path.exists(s):
         raise argparse.ArgumentTypeError(f'No such file: "{string}"')
     return s
-
-def dir_path(string):
-    if not string:
-        return ''
-    s = url_decode(os.path.expanduser(string))
-    if not os.path.exists(s):
-        raise argparse.ArgumentTypeError(f'No such directory: "{string}"')
-    return dir_path
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Specify host and port for the server.")
