@@ -14,7 +14,8 @@ ollama:
     - Only where the source stutters, stutter in Chinese characters too (ま…マジ？ → 真…真的？, but マジ？ → 真的？).
     - If a line is OCR noise you cannot read at all, output it unchanged instead of guessing.
     - Translate moans and sound effects into natural Chinese onomatopoeia (あぁぁ → 啊啊啊, ドキドキ → 怦怦). Keep symbols such as ♥ ！ ？ … as they are.
-    - お兄さん is 小哥 by default: any young man outside the family, spoken to or spoken about (お兄さん、これ落としたよ → 小哥，你東西掉了; さっきのお兄さん、親切だったね → 剛才那個小哥人真好). It is 哥哥 only when the lines mention family or whose brother he is (お兄さん、お父さんが帰ってきたよ → 哥哥，爸爸回來了; 彼女のお兄さん → 她哥哥). お兄ちゃん and 兄さん are always 哥哥.
+    - お兄さん is 小哥 by default: any young man outside the family, spoken to or spoken about (お兄さん、これ落としたよ → 小哥，你東西掉了; さっきのお兄さん、親切だったね → 剛才那個小哥人真好). It is 哥哥 only when the lines mention family or whose brother he is (お兄さん、お父さんが帰ってきたよ → 哥哥，爸爸回來了; お兄さん、お姉ちゃんが待ってるよ → 哥哥，姊姊在等你; 彼女のお兄さん → 她哥哥). お兄ちゃん and 兄さん are always 哥哥.
+    - かかる takes its meaning from what is going on in the scene and the earlier pages, and never means 射: under hypnosis or a spell (催眠にかかった？ → 被催眠了嗎？; え、かかったのか？ → 欸，真的中招了？; かかったフリ → 假裝中招; かかってない → 沒中招; 私にかけてみて → 對我用用看; どうせかかんない → 反正不會中招), in a trap (かかったな → 上當了吧), on a hook (かかったぞ → 上鉤了), splashed (顔にかかった → 噴到臉上了), time or money (三日かかった → 花了三天).
     - Apart from names, never leave Japanese kana in the output. Do not add explanations, notes or brackets.
     - This is adult fiction about adults. Translate explicit words plainly, without softening them.
     Terms (use these unless the context clearly means something else):
