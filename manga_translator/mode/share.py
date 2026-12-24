@@ -18,6 +18,7 @@ logger = get_logger('shared')
 SAFE_PICKLE_MODULES = frozenset({
     'builtins',
     'collections',
+    'fractions',  # Pillow keeps a DPI read from EXIF as a fraction
     'numpy',
     'numpy.core.multiarray',
     'numpy._core.multiarray',
@@ -146,9 +147,10 @@ class MangaShare:
         @app.post("/simple_execute/{method_name}")
         async def execute_method(request: Request, method_name: str = Path(...)):
             self.check_nonce(request)
-            self.check_lock()
             method = self.get_fn(method_name)
             attr = restricted_loads(await request.body())
+            # Last, because a request refused after taking the lock would never release it.
+            self.check_lock()
             try:
                 if asyncio.iscoroutinefunction(method):
                     result = await method(**attr)
@@ -165,9 +167,10 @@ class MangaShare:
         @app.post("/execute/{method_name}")
         async def execute_method(request: Request, method_name: str = Path(...)):
             self.check_nonce(request)
-            self.check_lock()
             method = self.get_fn(method_name)
             attr = restricted_loads(await request.body())
+            # Last, because a request refused after taking the lock would never release it.
+            self.check_lock()
 
             # 根据端点类型决定是否使用占位符优化
             config = attr.get('config')

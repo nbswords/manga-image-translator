@@ -6,7 +6,7 @@ import logging
 import pickle
 
 import pytest
-from PIL import Image
+from PIL import ExifTags, Image
 from starlette.testclient import TestClient
 
 import manga_translator.mode.share as share
@@ -54,6 +54,24 @@ def test_failed_request_logs_the_error_and_its_type(client, caplog, route, statu
     response = client.post(f'/{route}/translate', content=pickle.dumps({}))
     assert response.status_code == status
     assert logged_errors(caplog) == ["translate failed: KeyError: 'OPENAI_API_KEY'"]
+
+
+@pytest.mark.parametrize('route', ['simple_execute', 'execute'])
+@pytest.mark.parametrize('method, body', [('translate', b'not a page'), ('no_such_method', pickle.dumps({}))])
+def test_refused_request_does_not_block_the_next_one(client, route, method, body):
+    client = TestClient(client.app, raise_server_exceptions=False)
+    assert client.post(f'/{route}/{method}', content=body).status_code >= 400
+    assert client.post(f'/{route}/translate', content=pickle.dumps({})).status_code != 429
+
+
+def test_translator_can_read_a_jpeg_with_its_resolution_only_in_exif():
+    exif = Image.Exif()
+    exif[ExifTags.Base.XResolution] = 72.0
+    exif[ExifTags.Base.ResolutionUnit] = 2
+    jpeg = io.BytesIO()
+    Image.new('RGB', (1, 1)).save(jpeg, 'JPEG', exif=exif)
+    page = Image.open(jpeg)
+    assert share.restricted_loads(pickle.dumps(page)).size == page.size
 
 
 def upload(content):
